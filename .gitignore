@@ -17,9 +17,11 @@ build-*.txt
 _shot/
 _doc_extract/
 
-# 从 mochi lint jar 里解出来的类，不属于工程源码
-META-INF/
-ui/
+# 从 mochi lint jar 里解出来的类，不属于工程源码。
+# 规则必须锚到仓库根目录：写成 ui/ 会连 app/src/main/java/com/tideisle/focus/ui/
+# 这一层真正的界面源码一起排除掉。
+/META-INF/
+/ui/
 
 # ---- 第三方：mochi-compose 的源码、文档与反编译产物 ----
 # 这些只是开发时用来查 API 与跑 lint 规则的参考，
@@ -37,6 +39,7 @@ _vendor/README.md
 # ---- 通用 ----
 *.class
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.war
 *.nar
 *.ear
