@@ -1,0 +1,2028 @@
+### FILE \anim\FrameSettle.kt
+### FILE \anim\MochiMotion.kt
+public data class MochiMotion(
+public object MochiMotions {
+public fun stiffnessFor(response: Float): Float = (2f * PI.toFloat() / response).pow(2)
+public fun responseSpring(response: Float, damping: Float): AnimationSpec<Float> =
+public fun springPreset(
+public fun appleSpring(name: String, duration: Float, bounce: Float): MochiMotion =
+public val Ios26: MochiMotion = MochiMotion(
+public val Ios27Menu: MochiMotion = MochiMotion(
+public val IosSmooth: MochiMotion = appleSpring("iOS smooth", 0.5f, 0f)
+public val IosSnappy: MochiMotion = appleSpring("iOS snappy", 0.5f, 0.15f)
+public val IosBouncy: MochiMotion = appleSpring("iOS bouncy", 0.5f, 0.3f)
+public val ExpressiveFast: MochiMotion = springPreset("M3E 表现力（快）", 0.6f, 800f, effectsStiffness = 3800f, stagger = 0.05f)
+public val ExpressiveDefault: MochiMotion = springPreset("M3E 表现力（默认）", 0.8f, 380f, stagger = 0.05f)
+public val ExpressiveSlow: MochiMotion = springPreset("M3E 表现力（慢）", 0.8f, 200f, effectsStiffness = 800f, stagger = 0.05f)
+public val Standard: MochiMotion = springPreset("M3 标准", 0.9f, 700f, stagger = 0.04f)
+public val Jelly: MochiMotion = springPreset("果冻", 0.45f, 300f)
+public val Emphasized: MochiMotion = MochiMotion(
+public val all: List<MochiMotion> = listOf(
+### FILE \anim\MochiMotionTokens.kt
+public object MochiMotionTokens {
+public val Page: FiniteAnimationSpec<Float> = token(0.42f, 1f)
+public val Present: FiniteAnimationSpec<Float> = token(0.42f, 0.86f)
+public val Pop: FiniteAnimationSpec<Float> = token(0.36f, 0.78f)
+public val Control: FiniteAnimationSpec<Float> = controlSpring(ProgressThreshold)
+public val Settle: FiniteAnimationSpec<Float> = token(0.28f, 1f)
+public val QuickSettle: FiniteAnimationSpec<Float> = token(0.16f, 1f)
+public val Bounce: FiniteAnimationSpec<Float> = bounceSpring
+public val PressDown: FiniteAnimationSpec<Float> = token(0.22f, 0.62f)
+public val PressRelease: FiniteAnimationSpec<Float> = token(0.38f, 0.62f)
+public val Fade: FiniteAnimationSpec<Float> = fadeIn(1f)
+public val FadeOut: FiniteAnimationSpec<Float> = fadeOut(1f)
+public class MochiTransition(
+public val spatial: FiniteAnimationSpec<Float>,
+public val fadeIn: FiniteAnimationSpec<Float> = MochiMotionTokens.Fade,
+public val fadeOut: FiniteAnimationSpec<Float> = MochiMotionTokens.FadeOut,
+public val Default: MochiTransition = MochiTransition(MochiMotionTokens.Settle)
+public val current: MochiTransition
+public fun ProvideMochiTransition(transition: MochiTransition, content: @Composable () -> Unit) {
+### FILE \anim\MochiReduceMotion.kt
+public val LocalMochiReduceMotion: ProvidableCompositionLocal<Boolean?> = compositionLocalOf { null }
+public fun mochiReduceMotion(): Boolean {
+### FILE \anim\MochiSprings.kt
+public fun <T> mochiSpring(durationMillis: Int = 500, bounce: Double = 0.0, visibilityThreshold: T? = null): SpringSpec<T> {
+public object MochiSprings {
+public fun <T> smooth(durationMillis: Int = 500, extraBounce: Double = 0.0, visibilityThreshold: T? = null): SpringSpec<T> =
+public fun <T> crisp(durationMillis: Int = 300, extraBounce: Double = 0.0, visibilityThreshold: T? = null): SpringSpec<T> =
+public fun <T> snappy(durationMillis: Int = 500, extraBounce: Double = 0.0, visibilityThreshold: T? = null): SpringSpec<T> =
+public fun <T> bouncy(durationMillis: Int = 500, extraBounce: Double = 0.0, visibilityThreshold: T? = null): SpringSpec<T> =
+### FILE \anim\MochiSpringState.kt
+public class MochiSpringState(initialValue: Float) {
+public val value: Float get() = motion.value
+public val targetValue: Float get() = motion.targetValue
+public val isRunning: Boolean get() = motion.isRunning
+public var velocity: Float by mutableFloatStateOf(0f)
+### FILE \anim\SpringAxis.kt
+### FILE \basic\ButtonCore.kt
+### FILE \basic\ButtonGroupState.kt
+### FILE \basic\ButtonRowLayout.kt
+### FILE \basic\CardStackItem.kt
+### FILE \basic\CenteredSheetSurface.kt
+### FILE \basic\DialogLayout.kt
+### FILE \basic\EditMenuLayout.kt
+### FILE \basic\EditMenuMorph.kt
+### FILE \basic\GlassTabBarMetrics.kt
+### FILE \basic\GlassTabCells.kt
+### FILE \basic\menu\AnchorTracker.kt
+### FILE \basic\menu\ContextMenuPreview.kt
+### FILE \basic\menu\DetachedMorph.kt
+### FILE \basic\menu\DropdownGeometry.kt
+### FILE \basic\menu\DropdownMorph.kt
+### FILE \basic\menu\DropdownOverlay.kt
+### FILE \basic\menu\DropdownScroll.kt
+### FILE \basic\menu\MenuCompat.kt
+### FILE \basic\menu\MenuEngine.kt
+### FILE \basic\menu\MenuLens.kt
+### FILE \basic\menu\MenuList.kt
+### FILE \basic\menu\MenuPanel.kt
+### FILE \basic\menu\MenuScrollbar.kt
+### FILE \basic\menu\MenuSubmenu.kt
+### FILE \basic\MochiAvatar.kt
+public object MochiAvatarDefaults {
+public val Size: Dp = 40.dp
+public val FrameInset: Dp = 3.dp
+public val Gradient: Brush = Brush.verticalGradient(listOf(Color(0xFFA5ABB6), Color(0xFF858A94)))
+public fun MochiAvatar(modifier: Modifier = Modifier, size: Dp = MochiAvatarDefaults.Size, content: @Composable BoxScope.() -> Unit) {
+public fun MochiAvatarButton(
+public fun MochiFramedAvatar(
+public fun MochiAvatar(
+public fun MochiAvatarGroup(
+### FILE \basic\MochiBadge.kt
+public object MochiBadgeDefaults {
+public val DotSize: Dp = 10.dp
+public val Height: Dp = 18.dp
+public fun color(): Color = MochiTheme.colorScheme.error
+public fun contentColor(): Color = MochiTheme.colorScheme.onError
+public fun MochiBadge(
+public fun MochiBadgedBox(
+### FILE \basic\MochiBarButtons.kt
+public fun MochiBarButton(
+public fun MochiBarIconButton(
+public fun MochiBarGroup(
+public fun MochiBarIconDropdown(
+public fun RowScope.MochiBarGroupItem(
+public fun RowScope.MochiBarGroupDropdownItem(
+public fun RowScope.MochiBarGroupDropdownItem(
+public fun RowScope.MochiBarGroupDropdownItem(
+### FILE \basic\MochiButton.kt
+public fun MochiButton(
+public fun MochiIconButton(
+public fun MochiHeroIconButton(
+public fun MochiButtonGroup(
+### FILE \basic\MochiButtonDefaults.kt
+public enum class MochiButtonStyle {
+public val isGlass: Boolean get() = this == Glass || this == ProminentGlass
+public val solid: MochiButtonStyle get() = when (this) {
+public data class MochiButtonColors(
+public data class MochiButtonBehavior(
+public data class MochiButtonGroupBehavior(
+public object MochiButtonDefaults {
+public val ContentPadding: PaddingValues = PaddingValues(
+public val Height: Dp = 48.dp
+public val BarItemSize: Dp = 44.dp
+public val BarHorizontalPadding: Dp = 16.dp
+public val BarContentPadding: PaddingValues = PaddingValues(horizontal = 16.dp)
+public fun barColors(): MochiButtonColors {
+public val IconSizeSmall: Dp = 36.dp
+public val IconSize: Dp = 48.dp
+public val FloatingActionSize: Dp = 56.dp
+public val IconSizeLarge: Dp = 64.dp
+public val IconSizeHero: Dp = 72.dp
+public val IconGlyphSmall: Dp = 18.dp
+public val IconGlyphMedium: Dp = 22.dp
+public val IconGlyphFloating: Dp = 24.dp
+public val IconGlyphLarge: Dp = 28.dp
+public val IconGlyphHero: Dp = 32.dp
+public fun colors(style: MochiButtonStyle = MochiButtonStyle.Filled): MochiButtonColors {
+public fun destructiveColors(style: MochiButtonStyle = MochiButtonStyle.Filled): MochiButtonColors {
+public fun behavior(
+public fun heroBehavior(
+public fun groupBehavior(
+### FILE \basic\MochiCardStack.kt
+public fun <T> MochiCardStack(
+### FILE \basic\MochiCardStackDefaults.kt
+public class MochiCardStackColors(
+public val containerColor: Color,
+public val contentColor: Color,
+public val backContainerColor: Color,
+public val headerTitleColor: Color,
+public val collapseContainerColor: Color,
+public val collapseContentColor: Color,
+public val glowColor: Color,
+public fun copy(
+public object MochiCardStackDefaults {
+public val PeekOffset: Dp = 9.dp
+public val CardSpacing: Dp = 10.dp
+public val HeaderSpacing: Dp = 10.dp
+public val CornerRadius: Dp = 26.dp
+public val CollapseButtonHeight: Dp = 32.dp
+public val CollapseButtonPadding: PaddingValues = PaddingValues(horizontal = 14.dp, vertical = 4.dp)
+public val DismissVelocityThreshold: Dp = 480.dp
+public val PressFollow: Dp = 3.dp
+public fun colors(
+### FILE \basic\MochiCarousel.kt
+public object MochiCarouselDefaults {
+public val Peek: Dp = 28.dp
+public val Spacing: Dp = 12.dp
+public val CornerRadius: Dp = 28.dp
+public fun MochiCarousel(
+### FILE \basic\MochiCheckbox.kt
+public data class MochiCheckboxColors(
+public object MochiCheckboxDefaults {
+public val Size: Dp = 24.dp
+public fun colors(
+public fun MochiCheckbox(
+### FILE \basic\MochiChip.kt
+public data class MochiChipColors(
+public object MochiChipDefaults {
+public val Height: Dp = 34.dp
+public val ContentPadding: PaddingValues = PaddingValues(horizontal = 14.dp)
+public val Spacing: Dp = 8.dp
+public fun colors(): MochiChipColors {
+public fun MochiChip(
+public fun MochiRemovableChip(
+public fun MochiChipGroup(
+### FILE \basic\MochiComposerBar.kt
+public fun MochiComposerBar(
+public fun MochiComposerReplyBanner(sender: String, previewText: String, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+### FILE \basic\MochiComposerBarDefaults.kt
+public data class MochiComposerBarColors(
+public val platterContainer: Color,
+public val buttonContainer: Color,
+public val buttonContent: Color,
+public val text: Color,
+public val placeholder: Color,
+public val cursor: Color,
+public val sendContainer: Color,
+public val sendContent: Color,
+public val disabledSendContainer: Color,
+public val disabledSendContent: Color,
+public val bannerContainer: Color,
+public val divider: Color,
+public val glow: Color,
+public object MochiComposerBarDefaults {
+public val ButtonSize: Dp = 38.dp
+public val PlatterMinHeight: Dp = 42.dp
+public val PlatterCornerRadius: Dp = 21.dp
+public val BannerInset: Dp = 6.dp
+public val HorizontalPadding: Dp = 12.dp
+public val VerticalPadding: Dp = 8.dp
+public val ItemSpacing: Dp = 8.dp
+public fun colors(
+public fun MochiComposerIconButton(
+### FILE \basic\MochiConfirmationDialog.kt
+public object MochiConfirmationDialogDefaults {
+public val PopoverWidth: Dp = 270.dp
+public fun MochiConfirmationDialog(
+public fun MochiConfirmationDialogBox(
+### FILE \basic\MochiContextMenu.kt
+public fun MochiContextMenu(
+public fun MochiContextMenu(
+### FILE \basic\MochiControlStyle.kt
+public interface MochiControlStyle {
+public fun Switch(
+public fun Checkbox(state: ToggleableState, onClick: (() -> Unit)?, modifier: Modifier, enabled: Boolean, colors: MochiCheckboxColors?)
+public fun Slider(
+public val LocalMochiControlStyle: ProvidableCompositionLocal<MochiControlStyle?> = staticCompositionLocalOf { null }
+### FILE \basic\MochiDialog.kt
+public enum class MochiDialogActionRole {
+public enum class MochiDialogDismissReason {
+public class MochiDialogAction(
+public val label: String,
+public val role: MochiDialogActionRole = MochiDialogActionRole.Default,
+public val enabled: Boolean = true,
+public val holdToConfirm: Boolean = false,
+public val onClick: () -> Unit = {},
+public data class MochiDialogColors(
+public object MochiDialogDefaults {
+public val MaxWidth: Dp = 320.dp
+public val ButtonInset: Dp = 14.dp
+public val ButtonHeight: Dp = 48.dp
+public fun colors(
+public fun MochiDialog(
+public fun MochiDialog(
+### FILE \basic\MochiDialogScrollContent.kt
+public object MochiDialogScrollContentDefaults {
+public val MaxHeight: Dp = 380.dp
+public fun MochiDialogScrollContent(
+### FILE \basic\MochiDownloadButton.kt
+public sealed interface MochiDownloadState {
+public data class Loading(val progress: Float) : MochiDownloadState
+public object MochiDownloadButtonDefaults {
+public val Height: Dp = 30.dp
+public val HorizontalPadding: Dp = 16.dp
+public fun MochiDownloadButton(
+### FILE \basic\MochiDropdown.kt
+public fun MochiDropdown(
+public fun MochiIconDropdown(
+### FILE \basic\MochiDropdownDefaults.kt
+public class MochiItem(
+public val label: String,
+public val destructive: Boolean = false,
+public val icon: (@Composable (tint: Color) -> Unit)? = null,
+public val divider: Boolean = false,
+public val submenu: ImmutableList<MochiItem>? = null,
+public val checked: Boolean = false,
+public val onClick: (() -> Unit)? = null,
+public val panel: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
+public enum class MochiAlign { Start, Center, End }
+public enum class MochiOpenMode { Detach, Cover }
+public enum class MochiTrigger { Press, LongPress }
+public enum class MochiPressStyle { Grow, Shrink }
+public enum class MochiItemLayout { Material, Ios }
+public data class MochiDropdownColors(
+public data class MochiDropdownBehavior(
+public data class MochiDropdownPhysics(
+public object MochiDropdownDefaults {
+public val MenuWidth: Dp = 232.dp
+public val IconMenuWidth: Dp = 220.dp
+public val ItemHeight: Dp = 52.dp
+public val PanelPadding: Dp = 8.dp
+public val PanelCornerRadius: Dp = 20.dp
+public val ButtonCornerRadius: Dp = 10_000.dp
+public val ButtonMinHeight: Dp = 48.dp
+public val IconButtonSize: Dp = 48.dp
+public val ButtonPadding: PaddingValues = PaddingValues(start = 20.dp, end = 18.dp)
+public val Gap: Dp = 8.dp
+public val ScreenMargin: Dp = 12.dp
+public fun dropdownColors(
+public fun iconDropdownColors(
+public fun behavior(
+public fun iconBehavior(openMode: MochiOpenMode = MochiOpenMode.Cover, align: MochiAlign = MochiAlign.End): MochiDropdownBehavior =
+public fun physics(
+### FILE \basic\MochiEditMenu.kt
+public fun MochiEditMenu(
+public fun Modifier.mochiEditMenu(
+public fun MochiEditMenuBox(
+### FILE \basic\MochiEditMenuDefaults.kt
+public class MochiEditMenuItem(
+public val label: String,
+public val icon: (@Composable (tint: Color) -> Unit)? = null,
+public val destructive: Boolean = false,
+public val enabled: Boolean = true,
+public val onClick: () -> Unit,
+public data class MochiEditMenuColors(
+public object MochiEditMenuDefaults {
+public val MinHeight: Dp = 46.dp
+public val ItemHorizontalPadding: Dp = 16.dp
+public val ItemVerticalPadding: Dp = 11.dp
+public val IconSize: Dp = 17.dp
+public val IconSpacing: Dp = 7.dp
+public val ChevronWidth: Dp = 40.dp
+public val HighlightInset: Dp = 4.dp
+public val DividerVerticalInset: Dp = 11.dp
+public val AnchorGap: Dp = 10.dp
+public val ScreenMargin: Dp = 12.dp
+public val ArrowHeight: Dp = 6.5.dp
+public val ArrowHalfWidth: Dp = 6.5.dp
+public fun colors(
+### FILE \basic\MochiEmptyState.kt
+public object MochiEmptyStateDefaults {
+public val IconSize: Dp = 56.dp
+public fun MochiEmptyState(
+### FILE \basic\MochiFloatingActionButton.kt
+public fun MochiFloatingActionButton(
+### FILE \basic\MochiFocusLens.kt
+public class MochiFocusLensState internal constructor(initialPinned: Boolean, initialCenter: Offset) {
+public var pinned: Boolean by mutableStateOf(initialPinned)
+public var pressing: Boolean by mutableStateOf(false)
+public var center: Offset by mutableStateOf(initialCenter)
+public val isVisible: Boolean
+public fun focusAt(position: Offset, keepPinned: Boolean = pinned) {
+public fun dismiss() {
+public fun rememberMochiFocusLensState(pinned: Boolean = false, initialCenter: Offset = Offset.Unspecified): MochiFocusLensState =
+public fun MochiFocusLens(
+### FILE \basic\MochiFocusLensDefaults.kt
+public data class MochiFocusLensColors(
+public val lensBackgroundColor: Color,
+public val innerRimColor: Color,
+public val outerRimColor: Color,
+public val scrimColor: Color,
+public val fallbackScrimColor: Color,
+public object MochiFocusLensDefaults {
+public val LensSize: DpSize = DpSize(136.dp, 136.dp)
+public val CornerRadius: Dp = 68.dp
+public val BackdropBlur: Dp = 10.dp
+public val FingerOffset: Dp = 52.dp
+public fun colors(
+### FILE \basic\MochiGauge.kt
+public object MochiGaugeDefaults {
+public fun MochiGauge(
+public fun MochiLinearGauge(
+### FILE \basic\MochiGlassTabBar.kt
+### FILE \basic\MochiHoldButton.kt
+public data class MochiHoldButtonColors(
+public object MochiHoldButtonDefaults {
+public val Height: Dp = 52.dp
+public fun colors(
+public fun MochiHoldButton(
+### FILE \basic\MochiHostControls.kt
+public interface MochiHostControls {
+public fun Button(
+public fun IconButton(
+public fun Switch(
+public fun Slider(
+### FILE \basic\MochiIndicators.kt
+public fun MochiActivityIndicator(
+public object MochiProgressDefaults {
+public val BarHeight: Dp = 6.dp
+public val RingSize: Dp = 28.dp
+public val RingStrokeWidth: Dp = 3.dp
+public fun activityColor(): Color =
+public fun MochiProgressBar(
+public fun MochiProgressBar(
+### FILE \basic\MochiIntensitySlider.kt
+public fun MochiIntensitySlider(
+### FILE \basic\MochiIntensitySliderDefaults.kt
+public data class MochiIntensitySliderColors(
+public object MochiIntensitySliderDefaults {
+public val Height: Dp = 32.dp
+public val TrackHeight: Dp = 24.dp
+public val ThumbSize: Dp = 28.dp
+public val ThumbInset: Dp = 13.dp
+public val TickSize: Dp = 4.dp
+public val IconSpacing: Dp = 12.dp
+public fun colors(
+### FILE \basic\MochiIntField.kt
+public fun MochiIntField(
+### FILE \basic\MochiIntFieldDefaults.kt
+public object MochiIntFieldDefaults {
+public val ValueRange: IntRange = Int.MIN_VALUE..Int.MAX_VALUE
+### FILE \basic\MochiKeypad.kt
+public fun MochiKeypad(
+### FILE \basic\MochiKeypadDefaults.kt
+public data class MochiKeypadColors(
+public data class MochiKeypadVibrancy(val backdrop: MochiBackdrop, val matrix: List<Float>, val blur: Dp = 0.dp)
+public object MochiKeypadDefaults {
+public val KeySize: Dp = 78.dp
+public val HorizontalSpacing: Dp = 26.dp
+public val VerticalSpacing: Dp = 16.dp
+public val MinKeySize: Dp = 56.dp
+public val Letters: ImmutableList<String> = persistentListOf(
+public fun colors(
+public fun wallpaperColors(
+### FILE \basic\MochiLabeledIconButton.kt
+public fun MochiLabeledIconButton(
+public fun MochiLabeledIconDropdown(
+### FILE \basic\MochiLightbox.kt
+public class MochiLightboxState internal constructor() {
+public var activeKey: Any? by mutableStateOf(null)
+public fun open(key: Any) {
+public fun dismiss() {
+public fun isItemHidden(key: Any): Boolean = activeKey == key || closingKey == key
+public fun rememberMochiLightboxState(): MochiLightboxState = remember { MochiLightboxState() }
+public fun Modifier.mochiLightboxSource(state: MochiLightboxState, key: Any, cornerRadius: Dp = 16.dp): Modifier {
+public fun MochiLightbox(
+### FILE \basic\MochiLightboxDefaults.kt
+public data class MochiLightboxColors(
+public val frostedScrimColor: Color,
+public val fallbackScrimColor: Color,
+public val chromeContainerColor: Color,
+public val chromeContentColor: Color,
+public object MochiLightboxDefaults {
+public val BlurRadius: Dp = 24.dp
+public val DismissDragThreshold: Dp = 104.dp
+public val DismissVelocityThreshold: Dp = 880.dp
+public fun colors(
+### FILE \basic\MochiLoadingButton.kt
+public fun MochiLoadingButton(
+### FILE \basic\MochiLogView.kt
+public fun MochiLogView(
+### FILE \basic\MochiLogViewDefaults.kt
+public data class MochiLogViewColors(val container: Color, val content: Color)
+public object MochiLogViewDefaults {
+public val MaxHeight: Dp = 320.dp
+public val ContentPadding: PaddingValues = PaddingValues(16.dp)
+public fun textStyle(): TextStyle {
+public fun colors(
+### FILE \basic\MochiMessageBubble.kt
+public fun MochiMessageRow(
+public fun MochiMessageBubble(
+public fun MochiMessageBubble(
+### FILE \basic\MochiMessageBubbleDefaults.kt
+public enum class MochiMessagePosition {
+public fun of(joinsPrevious: Boolean, joinsNext: Boolean): MochiMessagePosition = when {
+public data class MochiMessageBubbleColors(val container: Color, val content: Color)
+public object MochiMessageBubbleDefaults {
+public val MaxWidth: Dp = 420.dp
+public val ContentPadding: PaddingValues = PaddingValues(horizontal = MessageTextInset, vertical = 9.dp)
+public fun shape(outgoing: Boolean, position: MochiMessagePosition = MochiMessagePosition.Single): Shape {
+public fun colors(outgoing: Boolean): MochiMessageBubbleColors {
+### FILE \basic\MochiMiniature.kt
+public fun MochiMiniature(scale: Float, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+### FILE \basic\MochiMorphBox.kt
+public fun MochiMorphBox(
+public fun MochiMorphBox(
+### FILE \basic\MochiMorphBoxDefaults.kt
+public class MochiMorphBoxColors(
+public val containerColor: Color,
+public val contentColor: Color,
+public val selectedContainerColor: Color,
+public val selectedContentColor: Color,
+public val borderColor: Color,
+public object MochiMorphBoxDefaults {
+public val Size: Dp = 56.dp
+public val RestShape: MochiPolygon
+public val PressedShape: MochiPolygon
+public val SelectedShape: MochiPolygon
+public fun colors(
+### FILE \basic\MochiMorphIndicator.kt
+public fun MochiMorphIndicator(
+public fun MochiMorphIndicator(
+public fun MochiContainedMorphIndicator(
+public fun MochiContainedMorphIndicator(
+### FILE \basic\MochiMorphIndicatorDefaults.kt
+public class MochiMorphIndicatorColors(public val indicatorColor: Color, public val containerColor: Color) {
+public object MochiMorphIndicatorDefaults {
+public val Size: Dp = 38.dp
+public val ContainerSize: Dp = 48.dp
+public val ContainedSize: Dp = ContainerSize
+public val ContainedIndicatorSize: Dp = 28.dp
+public val ContainerShape: Shape = MochiCapsule
+public val IndeterminatePolygons: ImmutableList<MochiPolygon> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+public val DeterminatePolygons: ImmutableList<MochiPolygon> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+public fun colors(
+public fun containedColors(
+### FILE \basic\MochiNotification.kt
+public fun MochiNotificationHost(
+### FILE \basic\MochiNotificationDefaults.kt
+public class MochiNotificationData internal constructor(
+public val title: String,
+public val subtitle: String?,
+public val message: String?,
+public val time: String?,
+public val icon: (@Composable () -> Unit)?,
+public val durationMillis: Long,
+public val onClick: (() -> Unit)?,
+public class MochiNotificationState internal constructor() {
+public val isVisible: Boolean
+public fun show(
+public fun dismiss() {
+public fun rememberMochiNotificationState(): MochiNotificationState = remember { MochiNotificationState() }
+public data class MochiNotificationColors(val container: Color, val title: Color, val message: Color, val time: Color, val glow: Color)
+public object MochiNotificationDefaults {
+public val MaxWidth: Dp = 400.dp
+public val HorizontalMargin: Dp = 12.dp
+public val TopMargin: Dp = 8.dp
+public val CornerRadius: Dp = 24.dp
+public val IconSize: Dp = 38.dp
+public fun colors(
+### FILE \basic\MochiPageControl.kt
+public data class MochiPageControlColors(
+public object MochiPageControlDefaults {
+public val DotSize: Dp = 8.dp
+public val ActiveWidth: Dp = 20.dp
+public val Pitch: Dp = 18.dp
+public val Height: Dp = 28.dp
+public fun colors(
+public fun MochiPageControl(
+public fun MochiPageControl(
+### FILE \basic\MochiPageMenuHost.kt
+public fun MochiPageMenuHost(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+### FILE \basic\MochiPopover.kt
+public data class MochiPopoverColors(
+public object MochiPopoverDefaults {
+public val Width: Dp = 300.dp
+public val CornerRadius: Dp = 26.dp
+public val ContentPadding: Dp = 16.dp
+public val ArrowHeight: Dp = 8.dp
+public val ArrowHalfWidth: Dp = 10.dp
+public fun colors(
+public fun MochiPopoverButton(
+public fun MochiPopoverBox(
+### FILE \basic\MochiProgressRing.kt
+public fun MochiProgressRing(
+### FILE \basic\MochiPullRefresh.kt
+public class MochiRefreshState internal constructor(
+public var isRefreshing: Boolean by mutableStateOf(false)
+public fun pullFraction(): Float = (overscroll.offset.y / triggerPx).coerceIn(0f, 1f)
+public fun hold(): Float {
+public fun gap(): Float = overscroll.offset.y.coerceAtLeast(0f) + hold()
+public object MochiRefreshDefaults {
+public val Trigger: Dp = 96.dp
+public val Hold: Dp = 56.dp
+public val Rearm: Dp = 16.dp
+public val IndicatorSize: Dp = 24.dp
+public fun rememberMochiRefreshState(
+public fun Modifier.mochiRefreshHold(state: MochiRefreshState): Modifier = layout { m, c ->
+public fun MochiRefreshIndicator(
+### FILE \basic\MochiRadialMenu.kt
+public class MochiRadialItem(
+public val id: String,
+public val label: String,
+public val enabled: Boolean = true,
+public val checked: Boolean = false,
+public val children: ImmutableList<MochiRadialItem> = persistentListOf(),
+public val icon: (@Composable () -> Unit)? = null,
+public val isGroup: Boolean get() = children.isNotEmpty()
+public object MochiRadialMenuDefaults {
+public val Radius: androidx.compose.ui.unit.Dp = 132.dp
+public val HubRadius: androidx.compose.ui.unit.Dp = 40.dp
+public val DeadZone: androidx.compose.ui.unit.Dp = 16.dp
+public class MochiRadialMenuState internal constructor() {
+public val isOpen: Boolean get() = requested
+public val fraction: Float get() = progress.value.coerceIn(0f, 1f)
+public fun close() {
+public fun rememberMochiRadialMenuState(): MochiRadialMenuState = remember { MochiRadialMenuState() }
+public fun Modifier.mochiRadialMenuAnchor(
+public fun MochiRadialMenu(state: MochiRadialMenuState, items: ImmutableList<MochiRadialItem>, onSelect: (MochiRadialItem) -> Unit) {
+### FILE \basic\MochiRadioButton.kt
+public fun MochiRadioButton(
+### FILE \basic\MochiRadioButtonDefaults.kt
+public data class MochiRadioButtonColors(val selected: Color, val unselected: Color)
+public object MochiRadioButtonDefaults {
+public val Size: Dp = MochiCheckboxDefaults.Size
+public val TouchSize: Dp = MinTouchTarget
+public fun colors(
+### FILE \basic\MochiReactionBar.kt
+public class MochiReactionItem(
+public val id: String,
+public val contentDescription: String,
+public val selectedTint: Color = Color.Unspecified,
+public val icon: @Composable (selected: Boolean) -> Unit,
+public data class MochiReactionBarColors(
+public val container: Color,
+public val content: Color,
+public val selectedContainer: Color,
+public val selectedContent: Color,
+public val moreContainer: Color,
+public val moreContent: Color,
+public val border: Color,
+public val shadow: Color,
+public object MochiReactionBarDefaults {
+public val BarHeight: Dp = 46.dp
+public val ItemSize: Dp = 38.dp
+public val ItemSpacing: Dp = 4.dp
+public val HorizontalPadding: Dp = 6.dp
+public fun colors(
+public fun MochiReactionBar(
+### FILE \basic\MochiSearchBar.kt
+public object MochiSearchBarDefaults {
+public val Height: Dp = 36.dp
+public fun MochiSearchBar(
+### FILE \basic\MochiSegmentedControl.kt
+public data class MochiSegmentedColors(
+public data class MochiSegmentedBehavior(
+public object MochiSegmentedDefaults {
+public fun trackColor(): Color = MochiDefaults.solidFill()
+public fun colors(
+public fun behavior(
+public fun MochiSegmentedControl(
+### FILE \basic\MochiSelectFrame.kt
+public fun MochiSelectFrame(
+public fun MochiSelectionCheck(selected: Boolean, modifier: Modifier = Modifier) {
+public object MochiSelectFrameDefaults {
+public val CornerRadius: Dp = 22.dp
+public val Gap: Dp = 6.dp
+public val CheckSize: Dp = 24.dp
+### FILE \basic\MochiShareSheet.kt
+public fun MochiShareSheet(
+### FILE \basic\MochiShareSheetDefaults.kt
+public class MochiSharePreview(
+public val title: String,
+public val subtitle: String? = null,
+public val optionsLabel: String? = null,
+public val onOptionsClick: (() -> Unit)? = null,
+public val thumbnail: (@Composable () -> Unit)? = null,
+public class MochiShareContact(
+public val id: String,
+public val name: String,
+public val channelLabel: String? = null,
+public val avatar: @Composable () -> Unit,
+public val badge: (@Composable () -> Unit)? = null,
+public val onClick: () -> Unit,
+public class MochiShareTarget(
+public val id: String,
+public val label: String,
+public val icon: @Composable () -> Unit,
+public val onClick: () -> Unit,
+public class MochiShareAction(
+public val id: String,
+public val label: String,
+public val subtitle: String? = null,
+public val destructive: Boolean = false,
+public val pinned: Boolean = false,
+public val group: Int = 0,
+public val icon: (@Composable (tint: Color) -> Unit)? = null,
+public val onClick: () -> Unit,
+public fun copy(
+public data class MochiShareSheetColors(
+public val sheetBackground: Color,
+public val title: Color,
+public val subtitle: Color,
+public val accent: Color,
+public val destructive: Color,
+public val thumbnailContainer: Color,
+public val targetContainer: Color,
+public val divider: Color,
+public object MochiShareSheetDefaults {
+public val PreviewThumbnailSize: Dp = 48.dp
+public val PreviewThumbnailCorner: Dp = 12.dp
+public val ContactCellWidth: Dp = 74.dp
+public val ContactAvatarSize: Dp = 56.dp
+public val ContactBadgeSize: Dp = 20.dp
+public val TargetCellWidth: Dp = 72.dp
+public val TargetIconSize: Dp = 54.dp
+public val TargetIconCorner: Dp = 54.dp * 0.2237f
+public val ActionIconSize: Dp = 22.dp
+public fun colors(
+### FILE \basic\MochiSheet.kt
+public val LocalMochiSheetPresentation: ProvidableCompositionLocal<MochiSheetPresentation?> = staticCompositionLocalOf { null }
+public fun rememberMochiSheetState(
+public fun rememberSaveableMochiSheetState(
+public object MochiSheetDefaults {
+public val ShrinkBackdrop: Boolean = defaultSheetBackdropShrink
+public val CenteredBreakpoint: Dp = 600.dp
+public val CenteredMaxWidth: Dp = 624.dp
+public val CenteredMaxHeight: Dp = 680.dp
+public val CenteredMargin: Dp = 32.dp
+public val CenteredCornerRadius: Dp = 32.dp
+public fun Modifier.mochiSheetBackdrop(state: MochiSheetState, shrink: Boolean = MochiSheetDefaults.ShrinkBackdrop): Modifier =
+public fun MochiSheet(
+public fun MochiSheet(
+public fun MochiSheet(
+public fun MochiSheetContent(
+public fun MochiSheetScaffold(
+public fun MochiLazySheetScaffold(
+public fun MochiSheetHeader(
+### FILE \basic\MochiSheetState.kt
+public enum class MochiSheetDetent {
+public enum class MochiSheetPresentation {
+public class MochiSheetState internal constructor(detents: List<MochiSheetDetent>, initial: MochiSheetDetent) {
+public val isVisible: Boolean get() = requested
+public fun show() {
+public fun hide() {
+### FILE \basic\MochiSkeleton.kt
+public fun MochiSkeleton(
+### FILE \basic\MochiSlider.kt
+public data class MochiSliderColors(
+public object MochiSliderDefaults {
+public val ThumbWidth: Dp = 38.dp
+public fun colors(
+public val MaxStretch: Dp = 10.dp
+public fun MochiSlider(
+### FILE \basic\MochiStat.kt
+public fun MochiStat(
+public fun MochiStatRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+### FILE \basic\MochiStepper.kt
+public fun MochiStepper(
+### FILE \basic\MochiStepSlider.kt
+public data class MochiStepSliderColors(
+public object MochiStepSliderDefaults {
+public val Height: Dp = 56.dp
+public val Padding: Dp = 8.dp
+public val ThumbRing: Dp = 4.dp
+public fun colors(
+public fun MochiStepSlider(
+### FILE \basic\MochiSuggestionField.kt
+public fun MochiSuggestionField(
+### FILE \basic\MochiSuggestionFieldDefaults.kt
+public object MochiSuggestionFieldDefaults {
+public val MaxHeight: Dp = MochiListDefaults.RowMinHeight * 4
+public val Gap: Dp = MochiListDefaults.FooterGap
+### FILE \basic\MochiSurface.kt
+public fun MochiSurface(
+public fun MochiHorizontalDivider(
+public fun MochiVerticalDivider(
+### FILE \basic\MochiSurfaceDefaults.kt
+public object MochiSurfaceDefaults {
+public val MinSize: Dp = MinTouchTarget
+public fun shape(): Shape = MochiTheme.shapes.large
+public fun color(): Color = MochiTheme.colorScheme.surface
+public fun contentColor(color: Color): Color = with(MochiTheme.colorScheme) {
+public object MochiDividerDefaults {
+public val Thickness: Dp = Dp.Hairline
+public fun color(): Color = MochiListDefaults.colors().divider
+### FILE \basic\MochiSwitch.kt
+public data class MochiSwitchColors(val checkedTrack: Color, val uncheckedTrack: Color, val thumb: Color, val thumbShadow: Color)
+public object MochiSwitchDefaults {
+public val IosGreen: Color = Color(0xFF34C759)
+public fun colors(
+public fun MochiSwitch(
+### FILE \basic\MochiTabBar.kt
+public fun MochiTabBar(
+public fun MochiTabBar(
+### FILE \basic\MochiTabBarDefaults.kt
+public class MochiTabItem private constructor(
+public val label: String,
+public val selectedIcon: (@Composable (tint: Color) -> Unit)?,
+public val badge: String?,
+public val icon: @Composable (tint: Color) -> Unit,
+public data class MochiTabBarColors(
+public data class MochiTabBarBehavior(
+public class MochiTabBarAction(
+public val onClick: () -> Unit,
+public val contentDescription: String? = null,
+public val icon: @Composable (tint: Color) -> Unit,
+public class MochiTabBarSearch(
+public val active: Boolean,
+public val onActiveChange: (Boolean) -> Unit,
+public val query: String,
+public val onQueryChange: (String) -> Unit,
+public val onSearch: (String) -> Unit = {},
+public val icon: (@Composable (tint: Color) -> Unit)? = null,
+public val placeholder: String get() = customPlaceholder ?: defaultSearchPlaceholder()
+public object MochiTabBarDefaults {
+public fun colors(
+public fun behavior(
+public fun iconOnlyBehavior(
+public val windowInsets: WindowInsets
+public class MochiTabBarScrollBehavior internal constructor(private val scope: CoroutineScope, private val threshold: Float) {
+public var collapsed: Boolean by mutableStateOf(false)
+public fun collapse() {
+public fun expand() {
+public val nestedScrollConnection: NestedScrollConnection = object : NestedScrollConnection {
+public fun rememberMochiTabBarScrollBehavior(threshold: Dp = 24.dp): MochiTabBarScrollBehavior {
+### FILE \basic\MochiTabRow.kt
+public fun MochiTabRow(
+public fun MochiTabRow(
+### FILE \basic\MochiTabRowDefaults.kt
+public object MochiTabRowDefaults {
+public val MinHeight: Dp = 44.dp
+public val HorizontalPadding: Dp = 16.dp
+public val IndicatorHeight: Dp = 3.dp
+### FILE \basic\MochiTaskProgressCard.kt
+public fun MochiTaskProgressCard(
+### FILE \basic\MochiTaskProgressCardDefaults.kt
+public data class MochiTaskProgressCardColors(
+public object MochiTaskProgressCardDefaults {
+public val Padding: Dp = MochiDefaults.PageHorizontalPadding
+public val Spacing: Dp = 12.dp
+public val DetailSpacing: Dp = 4.dp
+public fun colors(
+### FILE \basic\MochiTextField.kt
+public fun MochiTextField(
+public fun MochiListTextFieldRow(
+public fun MochiListFormRow(
+public fun MochiInlineTextField(
+public fun MochiDialogTextField(
+public fun MochiCodeField(
+### FILE \basic\MochiTextFieldDefaults.kt
+public data class MochiTextFieldColors(
+public object MochiTextFieldDefaults {
+public val Height: Dp = MochiButtonDefaults.Height
+public val TrailingInset: Dp = 6.dp
+public val TrailingButtonSize: Dp = Height - TrailingInset * 2
+public val LeadingIconInset: Dp = 14.dp
+public val LeadingControlInset: Dp = TrailingInset
+public val HorizontalPadding: Dp = 16.dp
+public val Shape: Shape = MochiRoundedRectangle(Height / 2)
+public fun colors(
+public object MochiListTextFieldDefaults {
+public val LabelWidth: Dp = 88.dp
+### FILE \basic\MochiTip.kt
+public fun MochiTipCard(
+public fun MochiTipPopover(
+### FILE \basic\MochiToast.kt
+public class MochiToastData internal constructor(
+public val title: String,
+public val subtitle: String?,
+public val icon: (@Composable (tint: Color) -> Unit)?,
+public val durationMillis: Long,
+public val onClick: (() -> Unit)?,
+public class MochiToastState internal constructor() {
+public fun show(
+public fun showUndo(
+public fun dismiss() {
+public fun rememberMochiToastState(): MochiToastState = remember { MochiToastState() }
+public data class MochiToastColors(val container: Color, val content: Color, val secondary: Color, val glow: Color)
+public object MochiToastDefaults {
+public val IslandWidth: Dp = 120.dp
+public val IslandHeight: Dp = 36.dp
+public fun colors(
+public fun MochiToastHost(state: MochiToastState, modifier: Modifier = Modifier, colors: MochiToastColors = MochiToastDefaults.colors()) {
+### FILE \basic\MochiToolbars.kt
+public fun MochiBottomToolbar(
+public fun MochiKeyboardToolbar(
+public fun MochiToolbarScaffold(
+public fun MochiFloatingToolbar(
+public fun MochiSelectionToolbar(
+public fun MochiSearchToolbar(
+### FILE \basic\MochiTooltip.kt
+public fun MochiTooltip(
+### FILE \basic\MochiTooltipDefaults.kt
+public data class MochiTooltipColors(
+public object MochiTooltipDefaults {
+public val MaxWidth: Dp = 280.dp
+public val Gap: Dp = 6.dp
+public val WindowMargin: Dp = 8.dp
+public val HorizontalPadding: Dp = 12.dp
+public val VerticalPadding: Dp = 8.dp
+public fun colors(
+### FILE \basic\MochiTriStateCheckbox.kt
+public fun MochiTriStateCheckbox(
+### FILE \basic\MochiTriStateCheckboxDefaults.kt
+public object MochiTriStateCheckboxDefaults {
+public val TouchSize: Dp = MinTouchTarget
+### FILE \basic\MochiUndoToastDefaults.kt
+public object MochiUndoToastDefaults {
+public val RingSize: Dp = MochiProgressDefaults.RingSize
+public val RingStrokeWidth: Dp = MochiProgressDefaults.RingStrokeWidth
+public val ActionSpacing: Dp = 16.dp
+### FILE \basic\MochiVerticalSlider.kt
+public object MochiVerticalSliderDefaults {
+public val Height: Dp = 180.dp
+public val Width: Dp = 44.dp
+public fun MochiVerticalSlider(
+### FILE \basic\MochiWavyProgress.kt
+public fun MochiWavyProgressBar(
+public fun MochiWavyProgressRing(
+### FILE \basic\MochiWavyProgressDefaults.kt
+public object MochiWavyProgressDefaults {
+public val LinearStrokeWidth: Dp = 4.dp
+public val LinearAmplitude: Dp = 3.dp
+public val LinearWavelength: Dp = 24.dp
+public val TrackGap: Dp = 6.dp
+public val RingSize: Dp = 48.dp
+public val RingStrokeWidth: Dp = 4.dp
+public val RingAmplitude: Dp = 2.2.dp
+### FILE \basic\MochiWebPreviewDefaults.kt
+public data class MochiWebPreviewColors(
+public val container: Color,
+public val header: Color,
+public val domain: Color,
+public val subtitle: Color,
+public val securityIcon: Color,
+public val warningIcon: Color,
+public val divider: Color,
+public val progress: Color,
+public object MochiWebPreviewDefaults {
+public val Width: Dp = 348.dp
+public val ViewportHeight: Dp = 400.dp
+public val CornerRadius: Dp = 24.dp
+public val HeaderHeight: Dp = 42.dp
+public val ProgressHeight: Dp = 2.dp
+public fun colors(
+### FILE \basic\PageControlGeometry.kt
+### FILE \basic\parts\ControlAlpha.kt
+### FILE \basic\parts\MochiGlyphs.kt
+### FILE \basic\parts\MochiThumb.kt
+### FILE \basic\parts\MochiTouchTarget.kt
+### FILE \basic\platform\BasicPlatform.kt
+### FILE \basic\PopoverGeometry.kt
+### FILE \basic\SheetBackdropShape.kt
+### FILE \basic\SheetGeometry.kt
+### FILE \basic\SheetPlatform.kt
+### FILE \basic\TabBarAccessory.kt
+### FILE \basic\TabBarCells.kt
+### FILE \basic\TabBarState.kt
+### FILE \basic\Text.kt
+public fun Text(
+public val LocalMochiFontCrossfade: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+### FILE \basic\TextFieldParts.kt
+### FILE \basic\ToastAppearance.kt
+### FILE \basic\ToastTimeout.kt
+### FILE \chart\ChartCartesian.kt
+### FILE \chart\ChartModel.kt
+### FILE \chart\ChartSelection.kt
+### FILE \chart\MochiBarChart.kt
+public fun MochiBarChart(
+public fun MochiBarChart(
+### FILE \chart\MochiChartData.kt
+public data class MochiChartPoint(val label: String, val value: Float, val color: Color = Color.Unspecified)
+public data class MochiChartSeries(val name: String, val points: ImmutableList<MochiChartPoint>, val color: Color = Color.Unspecified)
+public enum class MochiBarArrangement {
+### FILE \chart\MochiChartDefaults.kt
+public data class MochiChartColors(
+public data class MochiChartBehavior(
+public object MochiChartDefaults {
+public val Height: Dp = 200.dp
+public val BarCornerRadius: Dp = 4.dp
+public val LineWidth: Dp = 2.dp
+public val PointRadius: Dp = 3.dp
+public val SectorAngularInset: Dp = 1.5.dp
+public val SectorCornerRadius: Dp = 5.dp
+public val ValueFormatter: (Float) -> String = { formatValue(it) }
+public fun formatValue(value: Float): String {
+public fun palette(): ImmutableList<Color> {
+public fun axisLabelStyle(): TextStyle {
+public fun colors(
+public fun behavior(
+### FILE \chart\MochiLineChart.kt
+public fun MochiLineChart(
+public fun MochiLineChart(
+### FILE \chart\MochiSectorChart.kt
+public fun MochiSectorChart(
+### FILE \effect\content\ExpandableTextLayout.kt
+### FILE \effect\content\LayerEffects.kt
+### FILE \effect\content\MochiAnimateHeight.kt
+public fun Modifier.mochiAnimateHeight(
+### FILE \effect\content\MochiAxisBlur.kt
+public fun Modifier.mochiAxisBlur(overflow: Dp = 0.dp, radiusX: () -> Dp = { 0.dp }, radiusY: () -> Dp = { 0.dp }): Modifier =
+### FILE \effect\content\MochiBlurPortal.kt
+public object MochiBlurPortalDefaults {
+public val MaxBlur: Dp = 14.dp
+public fun <T> MochiBlurPortal(
+### FILE \effect\content\MochiBlurRevealText.kt
+public enum class MochiBlurRevealUnit {
+public object MochiBlurRevealDefaults {
+public val MaxBlur: Dp = 10.dp
+public val SlideOffset: Dp = 8.dp
+public fun MochiBlurRevealText(
+### FILE \effect\content\MochiBlurTransition.kt
+public data class MochiBlurTransition(
+public object MochiBlurTransitions {
+public val Replace: MochiBlurTransition = MochiBlurTransition()
+public val Appear: MochiBlurTransition = MochiBlurTransition(
+public val Subtle: MochiBlurTransition = MochiBlurTransition(
+public val Depth: MochiBlurTransition = MochiBlurTransition(
+public val Counter: MochiBlurTransition = MochiBlurTransition(
+public fun <T> MochiBlurCrossfade(
+public fun MochiBlurVisibility(
+public fun MochiBlurText(
+### FILE \effect\content\MochiBlurWarmup.kt
+### FILE \effect\content\MochiBounce.kt
+public fun Modifier.mochiBounce(trigger: Any?, depth: Float = 0.2f): Modifier = this then BounceElement(trigger, depth)
+public fun Modifier.mochiBlurReveal(visible: () -> Float, blur: Dp = 4.dp, rise: Dp = 0.dp): Modifier = graphicsLayer {
+public fun GraphicsLayerScope.mochiBlurReveal(visible: Float, blur: Dp = 4.dp, rise: Dp = 0.dp) {
+### FILE \effect\content\MochiCachedBlur.kt
+public fun Modifier.mochiBlur(continuous: Boolean = false, overflow: Dp = 0.dp, radius: () -> Dp): Modifier =
+public fun GraphicsLayerScope.mochiBlurAlpha(alpha: Float, blur: Dp, continuous: Boolean = false) {
+### FILE \effect\content\MochiCounterText.kt
+public fun MochiCounterText(
+public fun MochiCounterText(
+### FILE \effect\content\MochiDigitWheel.kt
+### FILE \effect\content\MochiDisplacement.kt
+public enum class MochiRoomAxis {
+public object MochiDisplacementDefaults {
+public val ShiftSpec: FiniteAnimationSpec<Offset> = spring(ShiftDamping, ShiftStiffness, Offset(0.5f, 0.5f))
+public val RoomSpec: FiniteAnimationSpec<Float> = MochiMotionTokens.Control
+public fun Modifier.mochiShift(
+public fun MochiRoomVisibility(
+public fun MochiRollText(
+### FILE \effect\content\MochiExpandableText.kt
+public fun MochiExpandableText(
+public fun MochiExpandableText(
+public fun MochiExpandableText(
+public fun MochiExpandableText(
+### FILE \effect\content\MochiFlyInText.kt
+public fun MochiFlyInText(
+### FILE \effect\content\MochiMarqueeText.kt
+public fun MochiMarqueeText(
+### FILE \effect\content\MochiMarqueeTextDefaults.kt
+public object MochiMarqueeTextDefaults {
+public val Velocity: Dp = 30.dp
+public val FadeLength: Dp = 12.dp
+### FILE \effect\content\MochiMorphIcon.kt
+public object MochiMorphIconDefaults {
+public val Spring: AnimationSpec<Float> = mochiSpring(440, bounce = 0.10, visibilityThreshold = 0.001f)
+public val Blur: Dp = 1.75.dp
+public fun MochiMorphIcon(
+public object MochiDrawIconDefaults {
+public val Spring: AnimationSpec<Float> = MochiMotions.responseSpring(0.7f, 1f)
+public fun MochiDrawIcon(
+### FILE \effect\content\MochiProgressiveImage.kt
+public object MochiProgressiveImageDefaults {
+public val MaxBlur: Dp = 18.dp
+public fun MochiProgressiveImage(
+public fun ImageBitmap.createMochiBlurThumbnail(maxDimension: Int = 36): ImageBitmap = bakeTinyBlurredThumbnail(this, maxDimension)
+### FILE \effect\content\MochiStreamingText.kt
+public fun MochiStreamingText(
+### FILE \effect\content\MochiStreamingTextDefaults.kt
+public object MochiStreamingTextDefaults {
+### FILE \effect\content\MochiThemeReveal.kt
+public class MochiThemeRevealState internal constructor(private val scope: CoroutineScope) {
+public var isRevealing: Boolean by mutableStateOf(false)
+public fun reveal(origin: Offset? = null, change: () -> Unit) {
+public fun crossfade(change: () -> Unit) {
+public fun MochiThemeRevealState?.revealOrChange(origin: Offset? = null, change: () -> Unit) {
+public fun MochiThemeRevealState?.revealIfShadeChanges(fromDark: Boolean, toDark: Boolean, origin: Offset? = null, change: () -> Unit) {
+public fun MochiThemeRevealState?.crossfadeOrChange(change: () -> Unit) {
+public fun rememberMochiThemeRevealState(): MochiThemeRevealState {
+public fun MochiThemeRevealHost(state: MochiThemeRevealState, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+### FILE \effect\content\NestedLayerAlpha.kt
+### FILE \effect\elastic\MochiElastic.kt
+public fun rubberBand(overshoot: Float, dimension: Float, max: Float): Float {
+public fun rubberBandPull(pointer: Offset?, bounds: Rect, max: Float): Offset {
+public fun Rect.rubberStretched(pull: Offset): Rect {
+public class MochiFollowSpring(public var response: Float, public var dampingRatio: Float) {
+public var value: Offset = Offset.Zero
+public var velocity: Offset = Offset.Zero
+public fun snapTo(v: Offset, resetClock: Boolean = true) {
+public fun step(target: Offset, dt: Float): Offset {
+public class MochiRubberBandState internal constructor(
+public var maxPull: Float by mutableStateOf(maxPull)
+public var pull: Offset by mutableStateOf(Offset.Zero)
+public val target: Offset get() = if (reduceMotion) Offset.Zero else adjust(rubberBandPull(pointer(), bounds(), maxPull))
+public fun rememberMochiRubberBandState(
+public fun Modifier.mochiRubberBand(state: MochiRubberBandState): Modifier = this then RubberBandElement(state)
+public fun jellyStretch(velocity: Float): Float = (velocity * 0.045f).coerceIn(-0.10f, 0.16f)
+public fun jellyCrossScale(stretch: Float): Float = 1f / (1f + stretch * 0.6f)
+public fun Modifier.mochiJelly(
+### FILE \effect\elastic\MochiPressDeform.kt
+public object MochiPressDefaults {
+public val Follow: Dp = 3.dp
+public fun Modifier.mochiPressDeform(scale: Float = MochiPressDefaults.Scale, follow: Dp = MochiPressDefaults.Follow): Modifier =
+### FILE \effect\glass\engine\BackdropSampler.kt
+### FILE \effect\glass\engine\GlassBody.kt
+### FILE \effect\glass\engine\GlassFlex.kt
+### FILE \effect\glass\engine\GlassPlatform.kt
+### FILE \effect\glass\engine\LegacyFrosted.kt
+### FILE \effect\glass\engine\LiquidLumaSampler.kt
+### FILE \effect\glass\engine\LiquidNode.kt
+### FILE \effect\glass\engine\LiquidPress.kt
+### FILE \effect\glass\engine\LiquidRecipe.kt
+### FILE \effect\glass\engine\LiquidShaders.kt
+### FILE \effect\glass\engine\LiquidTracks.kt
+### FILE \effect\glass\engine\LiquidUniforms.kt
+### FILE \effect\glass\GlassMotion.kt
+### FILE \effect\glass\GlassResolve.kt
+### FILE \effect\glass\MochiBackdrop.kt
+public class MochiBackdrop internal constructor(internal val layer: Backdrop) {
+public fun rememberMochiBackdrop(background: Color = MochiDefaults.groupedBackground()): MochiBackdrop {
+public fun Modifier.mochiBackdropSource(backdrop: MochiBackdrop?): Modifier = if (backdrop == null) {
+public fun rememberMochiBarBackdrop(background: Color = MochiDefaults.groupedBackground()): MochiBackdrop? =
+public val LocalMochiBackdrop: androidx.compose.runtime.ProvidableCompositionLocal<MochiBackdrop?> =
+### FILE \effect\glass\MochiBackdropBlur.kt
+### FILE \effect\glass\MochiGlassBlobs.kt
+public fun MochiGlassBlobs(
+### FILE \effect\glass\MochiGlassCapsule.kt
+public fun MochiGlassCapsule(
+### FILE \effect\glass\MochiGlassGroup.kt
+public data class MochiGlassSpring(val omega: Float, val damping: Float) {
+public val Position: MochiGlassSpring = MochiGlassSpring(12.9f, 0.7f)
+public val Size: MochiGlassSpring = MochiGlassSpring(11.9f, 0.7f)
+public class MochiGlassItem internal constructor(
+public var cornerRadius: Dp? by mutableStateOf(cornerRadius)
+public var visible: Boolean by mutableStateOf(visible)
+public var dim: Float = 1f
+public val center: Offset get() = Offset(px.x, py.x)
+public val size: Size get() = Size(rw, rh)
+public class MochiGlassGroupState {
+public fun item(
+public fun remove(item: MochiGlassItem) {
+public fun place(item: MochiGlassItem, center: Offset, size: Size = Size(item.w, item.h), snap: Boolean = false) {
+public fun press(item: MochiGlassItem, at: Offset) {
+public fun release(item: MochiGlassItem) {
+public fun appear(item: MochiGlassItem, offset: Offset = Offset.Zero, scale: Float = 1f, from: Size? = null, contentBlur: Float = 0f) {
+public fun hide(item: MochiGlassItem) {
+public fun pop(item: MochiGlassItem, show: Boolean) {
+public fun rememberMochiGlassGroupState(): MochiGlassGroupState = remember { MochiGlassGroupState() }
+public fun MochiGlassGroup(
+public fun Modifier.mochiGlassItem(state: MochiGlassGroupState, item: MochiGlassItem): Modifier = mochiGlassItem(state, item, true)
+### FILE \effect\glass\MochiGlassSurface.kt
+public val LocalMochiGlassShadow: ProvidableCompositionLocal<() -> Float> = compositionLocalOf { NoShadowFade }
+public val LocalMochiGlassDark: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+public object MochiGlassContent {
+public fun label(dark: Boolean): Color = if (dark) Color(1f, 1f, 1f, 0.94f) else Color(0f, 0f, 0f, 0.86f)
+public fun secondary(dark: Boolean): Color = if (dark) Color(1f, 1f, 1f, 0.58f) else Color(0f, 0f, 0f, 0.5f)
+public fun separator(dark: Boolean): Color = if (dark) Color(1f, 1f, 1f, 0.14f) else Color(0f, 0f, 0f, 0.1f)
+public fun accent(color: Color, dark: Boolean): Color {
+public val MochiNoGlassShadow: () -> Float = { 0f }
+public fun mochiGlassOverflow(): Dp {
+public fun MochiGlassSurface(
+public fun MochiMorphGlassSurface(
+### FILE \effect\glass\MochiVibrant.kt
+public fun MochiVibrant(
+### FILE \effect\glow\GlowAgsl.kt
+### FILE \effect\glow\MochiGlow.kt
+public data class MochiGlowSpec(
+public object MochiGlowDefaults {
+public fun spec(color: Color = Color.White.copy(alpha = if (MochiTheme.colorScheme.isDark) 0.22f else 0.3f)): MochiGlowSpec =
+public fun radius(size: Size, density: Density): Float = with(density) {
+public val MinRadius: Dp = 40.dp
+public val MaxRadius: Dp = 160.dp
+public val SurfaceRadius: Dp = 200.dp
+public class MochiGlowState internal constructor(
+public var spec: MochiGlowSpec by mutableStateOf(spec)
+public val intensity: Float get() = intensityAnim.value
+public val radius: Float get() = radiusAnim.value
+public val radiusTarget: Float get() = radiusAnim.targetValue
+public var center: Offset by mutableStateOf(Offset.Zero)
+public var held: Boolean by mutableStateOf(false)
+public val target: Offset get() = pointer?.invoke() ?: targetState
+public fun moveTo(p: Offset) {
+public fun markReleased() {
+public fun rememberMochiGlowState(spec: MochiGlowSpec = MochiGlowDefaults.spec(), pointer: (() -> Offset)? = null): MochiGlowState {
+public fun Modifier.mochiGlow(state: MochiGlowState, shape: Shape, origin: () -> Offset = { Offset.Zero }): Modifier = this
+public fun Modifier.mochiPressGlow(state: MochiGlowState, shape: Shape, radius: Dp? = null): Modifier = this
+### FILE \effect\glow\MochiPressIndication.kt
+public fun mochiPressIndication(
+### FILE \effect\mask\MochiEdgeBlur.kt
+public fun Modifier.mochiScrollEdgeBlur(top: Dp, alpha: () -> Float = { 1f }): Modifier =
+public fun Modifier.mochiProgressiveBlur(
+public object MochiProgressiveBlurDefaults {
+public val Blur: Dp = 12.dp
+### FILE \effect\mask\MochiFadeMask.kt
+public data class MochiFadeEdges(val top: Dp = 0.dp, val bottom: Dp = 0.dp, val start: Dp = 0.dp, val end: Dp = 0.dp) {
+public fun vertical(extent: Dp = MochiFadeMaskDefaults.Extent): MochiFadeEdges = MochiFadeEdges(top = extent, bottom = extent)
+public fun horizontal(extent: Dp = MochiFadeMaskDefaults.Extent): MochiFadeEdges = MochiFadeEdges(start = extent, end = extent)
+public fun all(extent: Dp = MochiFadeMaskDefaults.Extent): MochiFadeEdges = MochiFadeEdges(extent, extent, extent, extent)
+public fun interface MochiFadeAmount {
+public fun amount(edge: MochiFadeEdge): Float
+public enum class MochiFadeEdge { Top, Bottom, Start, End }
+public object MochiFadeMaskDefaults {
+public val Extent: Dp = 24.dp
+public val Full: MochiFadeAmount = MochiFadeAmount { 1f }
+public fun Modifier.mochiFadeMask(
+public fun Modifier.mochiScrollFadeMask(state: ScrollState, extent: Dp = MochiFadeMaskDefaults.Extent, vertical: Boolean = true): Modifier =
+public fun Modifier.mochiScrollFadeMask(
+public fun Modifier.mochiScrollFadeMask(state: LazyGridState, extent: Dp = MochiFadeMaskDefaults.Extent): Modifier = mochiFadeMask(
+### FILE \effect\mask\MochiSmoothGradient.kt
+public object MochiSmoothGradient {
+public fun smoothstep(t: Float): Float {
+public fun stops(from: Color, to: Color, count: Int = Stops): Array<Pair<Float, Color>> {
+public fun vertical(from: Color, to: Color, startY: Float, endY: Float): Brush =
+public fun horizontal(from: Color, to: Color, startX: Float, endX: Float): Brush =
+### FILE \effect\metaball\MetaballShaders.kt
+### FILE \effect\metaball\MochiMetaball.kt
+public class MochiBlob(public val rect: Rect, public val cornerRadius: Float)
+public class MochiMetaballFrame(
+public val a: MochiBlob,
+public val b: MochiBlob,
+public val fuse: Float,
+public val blend: Float = 1f,
+public val merge: Float = 0f,
+public data class MochiMetaballColors(val a: Color, val b: Color, val shadow: Color)
+public data class MochiMetaballShadow(
+public val None: MochiMetaballShadow = MochiMetaballShadow(0f, 0.5f, 0f, 0f, 0.5f, 0f)
+public fun elevated(density: Density, elevation: Float, dark: Boolean, visibility: Float = 1f): MochiMetaballShadow =
+public class MochiMetaballRenderer internal constructor() {
+public fun rememberMochiMetaballRenderer(): MochiMetaballRenderer = remember { MochiMetaballRenderer() }
+public fun DrawScope.drawMochiMetaball(
+public fun proximityFuse(a: Rect, b: Rect, restGap: Float): Float {
+### FILE \effect\overscroll\cresto\OffsetOverscrollEffect.kt
+### FILE \effect\overscroll\MochiOverscroll.kt
+public data class MochiOverscrollSpec(val rubberBand: Float = 0.65f, val stiffness: Float = 150f, val dampingRatio: Float = 1f)
+public class MochiOverscrollEffect(spec: MochiOverscrollSpec = MochiOverscrollSpec()) : OverscrollEffect {
+public var spec: MochiOverscrollSpec by mutableStateOf(spec)
+public val offset: Offset get() = delegate.visibleOffset
+public fun Modifier.mochiContainedScroll(effect: MochiOverscrollEffect): Modifier {
+public class MochiOverscrollFactory(public val spec: MochiOverscrollSpec = MochiOverscrollSpec()) : OverscrollFactory {
+public fun ProvideMochiOverscroll(spec: MochiOverscrollSpec = MochiOverscrollSpec(), content: @Composable () -> Unit) {
+public fun rememberMochiOverscrollEffect(spec: MochiOverscrollSpec = MochiOverscrollSpec()): MochiOverscrollEffect {
+public object MochiScrollDefaults {
+public fun flingBehavior(decelerationRate: Float = DecelerationDefault): FlingBehavior {
+### FILE \effect\overscroll\WheelScrollInput.kt
+### FILE \effect\privacy\MochiPrivacy.kt
+public fun Modifier.mochiPrivacy(
+public fun MochiPrivacyBox(
+public fun Modifier.mochiPrivacyOnBackground(
+public fun MochiPrivacyScreen(
+### FILE \effect\privacy\MochiPrivacyDefaults.kt
+public enum class MochiPrivacyStyle {
+public enum class MochiRecentsPolicy {
+public object MochiPrivacyDefaults {
+public val CornerRadius: Dp = 8.dp
+public val Shape: Shape = MochiRoundedRectangle(CornerRadius)
+public val MinSampleCellSize: Dp = 14.dp
+public val RevealFeather: Dp = 32.dp
+public val FrostedBlurRadius: Dp = 24.dp
+public val RedactedWipeFeather: Dp = 14.dp
+public fun redactedColor(): Color {
+### FILE \effect\privacy\PrivacyPalette.kt
+### FILE \effect\privacy\PrivacyPlatform.kt
+### FILE \effect\privacy\PrivacyShaders.kt
+### FILE \effect\scroll\MochiScrollIndicator.kt
+public value class MochiScrollIndicatorGeometry internal constructor(private val packed: Long) {
+public val startPx: Float get() = Float.fromBits((packed ushr 32).toInt())
+public val lengthPx: Float get() = Float.fromBits(packed.toInt())
+public val endPx: Float get() = startPx + lengthPx
+public val isVisible: Boolean get() = lengthPx > 0f
+public val Empty: MochiScrollIndicatorGeometry = MochiScrollIndicatorGeometry(0L)
+public fun calculateMochiScrollIndicator(
+public interface MochiScrollIndicatorMetrics {
+public val viewportSize: Int
+public val contentSize: Int
+public val scrollOffset: Int
+public data class MochiScrollIndicatorSpec(
+public val Default: MochiScrollIndicatorSpec = MochiScrollIndicatorSpec()
+public object MochiScrollIndicatorDefaults {
+public val Shape: Shape = MochiCapsule
+public val Insets: PaddingValues = PaddingValues(3.dp)
+public val Thickness: Dp = 3.dp
+public val ExpandedThickness: Dp = 8.dp
+public val StartPadding: Dp = 3.dp
+public val EndPadding: Dp = 3.dp
+public val EdgePadding: Dp = 3.dp
+public val EdgeInset: Dp = EdgePadding
+public val DragHitSlop: Dp = 12.dp
+public val MinimumLength: Dp = 36.dp
+public val MinLength: Dp = MinimumLength
+public val MinimumOverscrollLength: Dp = 7.dp
+public val CompressedMinLength: Dp = MinimumOverscrollLength
+public fun Modifier.drawMochiScrollIndicator(
+public fun Modifier.mochiScrollIndicator(
+public fun Modifier.mochiScrollIndicator(
+public fun Modifier.mochiScrollIndicator(
+public fun Modifier.mochiScrollIndicator(
+public fun Modifier.mochiScrollIndicator(
+public fun Modifier.mochiScrollIndicator(
+### FILE \effect\scroll\MochiScrollTransition.kt
+public fun Modifier.mochiScrollTransition(
+public object MochiScrollTransitions {
+public fun edgeFade(minScale: Float = 0.92f, minAlpha: Float = 0f): GraphicsLayerScope.(Float) -> Unit = { phase ->
+public fun carousel(minScale: Float = 0.9f, minAlpha: Float = 0.6f): GraphicsLayerScope.(Float) -> Unit = { phase ->
+public fun parallax(
+### FILE \effect\scroll\MochiStretchyHeader.kt
+public object MochiStretchyHeaderDefaults {
+public val Height: Dp = 280.dp
+public val BarFadeSpan: Dp = 36.dp
+public fun barProgress(state: MochiStretchyHeaderState, barBottom: Dp, fadeSpan: Dp = BarFadeSpan): () -> Float {
+public class MochiStretchyHeaderState internal constructor(
+public val heightPx: Float get() = measuredHeightPx
+public val pullPx: Float get() = measuredPullPx
+public val scrollPx: Float
+public fun collapseProgress(collapsedInsetPx: Float = 0f): Float {
+public val progress: () -> Float = { collapseProgress(0f) }
+public fun rememberMochiStretchyHeaderState(listState: LazyListState, headerIndex: Int = 0): MochiStretchyHeaderState =
+public fun rememberMochiStretchyHeaderState(scrollState: ScrollState): MochiStretchyHeaderState =
+public fun rememberMochiStretchyHeaderState(): MochiStretchyHeaderState = remember { MochiStretchyHeaderState() }
+public fun MochiStretchyHeader(
+public fun Modifier.mochiStretchyHeader(
+### FILE \effect\scroll\MochiVelocityBlur.kt
+public object MochiVelocityBlurDefaults {
+public val MaxBlur: Dp = 6.dp
+public val DeadZoneVelocity: Dp = 650.dp
+public val FullBlurVelocity: Dp = 3600.dp
+public fun Modifier.mochiVelocityBlur(
+public fun Modifier.mochiVelocityBlur(
+public fun Modifier.mochiVelocityBlur(
+### FILE \effect\scroll\ScrollIndicatorNode.kt
+### FILE \effect\scroll\ScrollIndicatorSource.kt
+### FILE \effect\shadow\MochiShadow.kt
+public fun DrawScope.drawMochiShadow(path: Path, shadow: MochiMetaballShadow, color: Color) {
+public fun DrawScope.drawMochiShadow(rect: Rect, cornerRadius: Float, shadow: MochiMetaballShadow, color: Color) {
+### FILE \effect\symbol\MochiSymbol.kt
+public enum class MochiSymbolReplaceStyle {
+public object MochiSymbolDefaults {
+public val Size: Dp = 24.dp
+public fun visibilityTransition(
+public fun replaceTransition(style: MochiSymbolReplaceStyle = MochiSymbolReplaceStyle.DownUp, size: Dp = Size): MochiBlurTransition =
+public fun MochiSymbol(
+public fun MochiSymbolVisibility(
+### FILE \effect\symbol\MochiSymbolEffect.kt
+public sealed interface MochiSymbolEffect {
+public data class Bounce(val direction: MochiSymbolBounceDirection = MochiSymbolBounceDirection.Up) : MochiDiscreteSymbolEffect
+public data class Wiggle(val direction: MochiSymbolWiggleDirection = MochiSymbolWiggleDirection.Clockwise) : MochiDiscreteSymbolEffect
+public data class Rotate(val direction: MochiSymbolRotateDirection = MochiSymbolRotateDirection.Clockwise) :
+public data class Scale(val direction: MochiSymbolScaleDirection = MochiSymbolScaleDirection.Up) :
+public data class Breathe(val pulse: Boolean = false) :
+public sealed interface MochiDiscreteSymbolEffect : MochiSymbolEffect
+public sealed interface MochiIndefiniteSymbolEffect : MochiSymbolEffect
+public enum class MochiSymbolBounceDirection {
+public enum class MochiSymbolWiggleDirection {
+public enum class MochiSymbolRotateDirection {
+public enum class MochiSymbolScaleDirection {
+public data class MochiSymbolEffectOptions(val repeatCount: Int = 1, val speed: Float = 1f) {
+public val Default: MochiSymbolEffectOptions = MochiSymbolEffectOptions()
+public object MochiSymbolEffectDefaults {
+### FILE \effect\symbol\MochiSymbolEffectModifier.kt
+public fun Modifier.mochiSymbolEffect(
+public fun Modifier.mochiSymbolEffect(
+### FILE \effect\symbol\MochiVariableColorSymbol.kt
+public data class MochiVariableColorStyle(
+public object MochiVariableColorDefaults {
+public fun MochiVariableColorSymbol(
+### FILE \effect\symbol\SymbolCurves.kt
+### FILE \gesture\MochiPressRhythm.kt
+### FILE \gesture\PressSlideGesture.kt
+### FILE \gesture\SecondaryClick.kt
+### FILE \list\EditableGridDrag.kt
+### FILE \list\EditableGridLayout.kt
+### FILE \list\ListCardGeometry.kt
+### FILE \list\ListSegments.kt
+public val LocalMochiSegmentedLists: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+### FILE \list\ListText.kt
+### FILE \list\MochiAnimatedLazyItems.kt
+public object MochiLazyItemDefaults {
+public val FadeIn: FiniteAnimationSpec<Float> = tween(220)
+public val FadeOut: FiniteAnimationSpec<Float>? = null
+public val Placement: FiniteAnimationSpec<IntOffset> =
+public fun LazyListScope.withMochiItemAnimation(): LazyListScope = if (this is AnimatedLazyListScope) this else AnimatedLazyListScope(this)
+### FILE \list\MochiEditableGrid.kt
+public fun <T> MochiEditableGrid(
+### FILE \list\MochiEditableGridDefaults.kt
+public data class MochiGridActionLabels(val earlier: String, val later: String, val wider: String, val narrower: String)
+public object MochiEditableGridDefaults {
+public val MinColumnWidth: Dp = 136.dp
+public val RowHeight: Dp = 104.dp
+public val Spacing: Dp = 12.dp
+public val ScrollEdge: Dp = 52.dp
+public val MaxScrollSpeed: Dp = 640.dp
+public val HandleSize: Dp = 44.dp
+public fun actionLabels(): MochiGridActionLabels = when (Locale.current.language) {
+### FILE \list\MochiIndexBar.kt
+public object MochiIndexBarDefaults {
+public val Width: Dp = 20.dp
+public fun MochiIndexBar(labels: ImmutableList<String>, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+### FILE \list\MochiLazyListSection.kt
+public val LocalMochiListItemSpacing: ProvidableCompositionLocal<Dp> = compositionLocalOf { 0.dp }
+public interface MochiListSectionScope {
+public fun row(key: Any? = null, contentType: Any? = null, content: @Composable () -> Unit)
+public fun rows(
+public fun LazyListScope.mochiListSection(
+### FILE \list\MochiList.kt
+public val LocalMochiListSupportingTextGap: ProvidableCompositionLocal<Dp> =
+public class MochiListColors(
+public val container: Color,
+public val content: Color,
+public val secondary: Color,
+public val divider: Color,
+public val highlight: Color,
+public val accent: Color,
+public val destructive: Color,
+public val chevron: Color = secondary.copy(alpha = 0.7f),
+public enum class MochiListLeadingStyle { Tile, Symbol }
+public object MochiListDefaults {
+public val RowMinHeight: Dp = 52.dp
+public val RowPadding: Dp = 16.dp
+public val TextRowPadding: Dp = 16.dp
+public val LeadingSize: Dp = 28.dp
+public val LeadingCorner: Dp = 6.25.dp
+public val LeadingGap: Dp = 15.dp
+public val SymbolWidth: Dp = 24.dp
+public val SymbolGap: Dp = 16.dp
+public val SupportingTextGap: Dp = 4.dp
+public val RowVerticalPadding: Dp = 15.dp
+public val SectionCorner: Dp = 26.dp
+public val SectionSpacing: Dp = 28.dp
+public val HeaderGap: Dp = 10.dp
+public val FooterGap: Dp = 8.dp
+public fun colors(
+public fun Modifier.mochiListDivider(inset: Dp): Modifier = layoutId(ListItemInfo(inset))
+public fun MochiListSection(
+public fun MochiListSectionHeader(text: String, modifier: Modifier = Modifier, color: Color = MochiDefaults.sectionHeader()) {
+public fun MochiListSectionFooter(text: String, modifier: Modifier = Modifier, color: Color = MochiTheme.colorScheme.onSurfaceVariant) {
+public fun MochiListCard(
+### FILE \list\MochiListExtras.kt
+public fun MochiListIconTile(
+public fun MochiListDisclosure(
+public class MochiListEditState internal constructor(editing: Boolean, selected: List<Any>) {
+public var editing: Boolean by mutableStateOf(editing)
+public val selected: List<Any> get() = keys
+public fun isSelected(key: Any): Boolean = keySet.containsKey(key)
+public fun toggle(key: Any) {
+public fun selectAll(all: Collection<Any>) {
+public fun clear() {
+public fun rememberMochiListEditState(editing: Boolean = false): MochiListEditState = remember { MochiListEditState(editing, emptyList()) }
+public fun MochiSelectableRow(
+public fun MochiListPickerRow(
+### FILE \list\MochiListInputRow.kt
+public fun MochiListInputRow(
+### FILE \list\MochiListRow.kt
+public fun MochiListRow(
+public fun MochiListRow(
+public fun MochiListButton(
+### FILE \list\MochiListSliderRow.kt
+public fun MochiListSliderRow(
+### FILE \list\MochiListStatusChip.kt
+public fun MochiListStatusChip(
+### FILE \list\MochiLoadMore.kt
+public sealed interface MochiLoadMoreState {
+public data class Failed(val message: String) : MochiLoadMoreState
+public fun MochiLoadMore(
+public fun MochiLoadMoreEffect(listState: LazyListState, state: MochiLoadMoreState, onLoadMore: () -> Unit, prefetchDistance: Int = 3) {
+### FILE \list\MochiReorder.kt
+public class MochiReorderState internal constructor() {
+public var draggingKey: Any? by mutableStateOf(null)
+public val isDragging: Boolean get() = draggingKey != null || settleKey != null
+public fun rememberMochiReorderState(onMove: (from: Int, to: Int) -> Unit): MochiReorderState {
+public fun Modifier.mochiReorderable(state: MochiReorderState, key: Any, index: Int, liftedColor: Color): Modifier =
+### FILE \list\MochiSwipeRow.kt
+public class MochiSwipeAction(
+public val label: String,
+public val color: Color,
+public val onClick: () -> Unit,
+public val contentColor: Color = Color.White,
+public val removesRow: Boolean = false,
+public val icon: (@Composable (tint: Color) -> Unit)? = null,
+public fun MochiSwipeRow(
+### FILE \list\SwipeActionGeometry.kt
+### FILE \navigation\MochiBackButton.kt
+public fun MochiBackButton(
+### FILE \navigation\MochiBackNavigation.kt
+public val LocalMochiPredictiveBack: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { true }
+### FILE \navigation\MochiGuideAnchor.kt
+public fun Modifier.mochiGuideAnchor(key: String): Modifier = this then GuideAnchorElement(key)
+### FILE \navigation\MochiGuideDefaults.kt
+public data class MochiGuideStep(val anchorKey: String, val title: String, val message: String? = null)
+public object MochiGuideDefaults {
+public val TipWidth: Dp = MochiPopoverDefaults.Width
+public val Gap: Dp = 12.dp
+public fun scrim(): Color = MochiDefaults.scrim()
+### FILE \navigation\MochiGuideHost.kt
+public fun MochiGuideHost(
+### FILE \navigation\MochiLargeTitle.kt
+public fun MochiLargeTitleScaffold(
+public fun MochiCompactTitleScaffold(
+public fun MochiLazyLargeTitleScaffold(
+public fun MochiLazyGridLargeTitleScaffold(
+public fun MochiLazyCompactTitleScaffold(
+### FILE \navigation\MochiListDetailScaffold.kt
+public object MochiListDetailDefaults {
+public val ListWidth: Dp = 320.dp
+public fun MochiListDetailScaffold(
+### FILE \navigation\MochiNavBarItem.kt
+public fun Modifier.mochiNavBarItem(id: String, contentKey: Any? = null): Modifier = this then NavBarContentElement(id, contentKey)
+### FILE \navigation\MochiNavCoverBackdrop.kt
+### FILE \navigation\MochiNavDisplay.kt
+public fun <K : Any> MochiNavDisplay(
+### FILE \navigation\MochiNavHost.kt
+public data class MochiNavSpec(
+public object MochiNavDefaults {
+public fun spec(
+public fun defaultTransition(): MochiPageTransition = MochiPageTransition.PlatformDefault
+public fun MochiNavHost(
+public fun MochiNavHost(
+public fun MochiNavHost(
+### FILE \navigation\MochiNavigationHistory.kt
+public class MochiNavigationHistory internal constructor(initialRoute: String, private val capacity: Int) {
+public val entries: List<String> get() = routes.toList()
+public val currentIndex: Int get() = cursor
+public fun goTo(index: Int): Boolean {
+public fun clear() {
+public val current: String get() = routes[cursor]
+public val canGoBack: Boolean get() = cursor > 0
+public val canGoForward: Boolean get() = cursor < routes.lastIndex
+public fun navigate(route: String): Boolean {
+public fun goBack(): Boolean = goTo(cursor - 1)
+public fun goForward(): Boolean = goTo(cursor + 1)
+public fun rememberMochiNavigationHistory(initialRoute: String, capacity: Int = 32): MochiNavigationHistory =
+public fun MochiHistoryNavHost(
+### FILE \navigation\MochiNavigationPlacement.kt
+public enum class MochiNavigationPlacement {
+public object MochiNavigationPlacementDefaults {
+public val SidebarWidth: Dp = 320.dp
+public fun resolve(
+### FILE \navigation\MochiNavigationRail.kt
+public fun MochiNavigationRail(
+public fun MochiNavigationRail(
+public fun MochiNavigationRail(
+public fun MochiNavigationRailItem(
+### FILE \navigation\MochiNavigationRailDefaults.kt
+public enum class MochiNavigationRailStyle {
+public enum class MochiNavigationRailIndicator {
+public data class MochiNavigationRailPreset(
+public object MochiNavigationRailDefaults {
+public val Style: MochiNavigationRailStyle = MochiNavigationRailStyle.Docked
+public val Indicator: MochiNavigationRailIndicator = MochiNavigationRailIndicator.Pill
+public fun behavior(showLabels: Boolean = true, selectedLabelOnly: Boolean = true): MochiTabBarBehavior = if (showLabels) {
+public val PillPreset: MochiNavigationRailPreset = MochiNavigationRailPreset(
+public val TilePreset: MochiNavigationRailPreset = MochiNavigationRailPreset(
+public val FloatingPreset: MochiNavigationRailPreset = MochiNavigationRailPreset(
+public val IconOnlyPreset: MochiNavigationRailPreset = MochiNavigationRailPreset(
+public val AccentOnlyPreset: MochiNavigationRailPreset = MochiNavigationRailPreset(
+public val DefaultPreset: MochiNavigationRailPreset = PillPreset
+public val Width: Dp = 88.dp
+public val MinItemHeight: Dp = 52.dp
+public val TileWidth: Dp = 64.dp
+public val TileHeight: Dp = 60.dp
+public val TileIconOnlyHeight: Dp = 56.dp
+public val TileCornerRadius: Dp = 18.dp
+public val IndicatorWidth: Dp = 56.dp
+public val IndicatorHeight: Dp = 32.dp
+public val DividerWidth: Dp = 32.dp
+public val Padding: Dp = 8.dp
+public fun colors(
+### FILE \navigation\MochiNavigator.kt
+public class MochiNavigator internal constructor(root: String, restored: List<MochiNavEntry>?, nextId: Int) {
+public val backStack: List<String>
+public val current: String get() = entries.last { !it.closing }.route
+public val canPop: Boolean
+public val isTransitioning: Boolean get() = entries.any { it.inTransition }
+public var durationScale: Float
+public fun push(route: String, from: String? = null) {
+public fun push(route: String, transition: MochiPageTransition, from: String? = null) {
+public fun pop(): Boolean {
+public fun popToRootImmediately(): Boolean {
+public fun popTo(index: Int): Boolean {
+public val current: MochiNavigator?
+public fun rememberMochiNavigator(root: String): MochiNavigator =
+public fun rememberMochiNavSettled(): State<Boolean> {
+### FILE \navigation\MochiNavModifiers.kt
+public fun Modifier.mochiNavSource(key: String, cornerRadius: Dp, color: Color): Modifier =
+public fun Modifier.mochiSharedElement(key: String): Modifier = this
+public fun Modifier.mochiNavOccluder(): Modifier = this then OccluderElement
+public fun Modifier.mochiHideWhenCovered(): Modifier = this then HideWhenCoveredElement
+### FILE \navigation\MochiNavSharedElement.kt
+public fun Modifier.mochiNavSharedElement(
+public val LocalMochiNavTitleSharedKey: ProvidableCompositionLocal<String?> = staticCompositionLocalOf { null }
+### FILE \navigation\MochiPageTransition.kt
+public enum class MochiPageTransition {
+public val PlatformDefault: MochiPageTransition
+### FILE \navigation\MochiScrollEdge.kt
+public fun Modifier.mochiScrollEdgeFade(
+public class MochiScrollEdgeTone {
+public var darkText: Boolean? by mutableStateOf(null)
+public object MochiScrollEdgeDefaults {
+public val Extent: Dp = 16.dp
+public val Hairline: Dp = 0.5.dp
+public fun textColor(tone: MochiScrollEdgeTone, default: Color, secondary: Boolean = false): Color {
+public fun progress(state: ScrollState, extent: Dp = Extent): () -> Float {
+public fun progress(state: LazyListState, extent: Dp = Extent): () -> Float {
+public fun progress(state: LazyGridState, extent: Dp = Extent): () -> Float {
+public fun Modifier.mochiScrollFadeMask(state: ScrollState, extent: Dp = 12.dp): Modifier = maskScrollFade(state, extent)
+### FILE \navigation\MochiSidebar.kt
+public enum class MochiSidebarStyle {
+public class MochiSidebarState internal constructor(initiallyOpen: Boolean) {
+public var isOpen: Boolean by mutableStateOf(initiallyOpen)
+public val progress: Float get() = anim.value
+public fun open() {
+public fun close() {
+public fun toggle() {
+public fun rememberMochiSidebarState(initiallyOpen: Boolean = false): MochiSidebarState =
+public data class MochiSidebarColors(
+public object MochiSidebarDefaults {
+public val MaxWidth: Dp = 360.dp
+public val DockedMaxWidth: Dp = 320.dp
+public val FloatingInset: Dp = 8.dp
+public val ItemHeight: Dp = 44.dp
+public val ItemInset: Dp = 10.dp
+public val ItemPadding: Dp = 14.dp
+public fun swipeToOpen(): Boolean {
+public fun colors(
+public fun MochiSidebarLayout(
+public fun MochiSidebarHeader(
+public fun MochiSidebarHeaderButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+public fun MochiSidebarSectionHeader(
+public fun MochiSidebarItem(
+public fun MochiSidebarProfileRow(
+### FILE \navigation\MochiTabPageTransition.kt
+### FILE \navigation\MochiTabScaffold.kt
+public val LocalMochiBottomBarInset: ProvidableCompositionLocal<Dp> = compositionLocalOf { 0.dp }
+public class MochiTabScaffoldState internal constructor(initialIndex: Int) {
+public var selectedIndex: Int by mutableIntStateOf(initialIndex)
+public fun select(index: Int) {
+public fun rememberMochiTabScaffoldState(initialIndex: Int = 0): MochiTabScaffoldState =
+public object MochiTabScaffoldDefaults {
+public val BarClearance: Dp = 16.dp
+public val EndPadding: Dp = 40.dp
+public fun contentBottomPadding(): Dp {
+public fun MochiTabScaffold(
+public fun MochiTabScaffold(
+public fun MochiTabScaffold(
+public fun MochiTabScaffold(
+public fun MochiTabReselectHandler(onReselect: suspend () -> Unit) {
+### FILE \navigation\MochiTitleBar.kt
+public object MochiTitleBarDefaults {
+public val Height: Dp = 50.dp
+public val ContentLift: Dp = 3.dp
+public val MaxContentWidth: Dp = 704.dp
+public fun readableHorizontalPadding(containerWidth: Dp, maxContentWidth: Dp = MaxContentWidth, minPadding: Dp = 16.dp): Dp {
+public fun MochiTitleBar(
+### FILE \navigation\NavCallerInput.kt
+### FILE \navigation\NavCallerSnapshot.kt
+### FILE \navigation\NavCornerMask.kt
+### FILE \navigation\NavGeometry.kt
+### FILE \navigation\NavPageMask.kt
+### FILE \navigation\NavPlatform.kt
+### FILE \navigation\NavStackSync.kt
+### FILE \navigation\NavSurface.kt
+### FILE \navigation\NavSwipeBack.kt
+### FILE \navigation\RailInteraction.kt
+### FILE \navigation\ScreenCorners.kt
+public data class MochiScreenCorners(val topLeft: Float, val topRight: Float, val bottomRight: Float, val bottomLeft: Float) {
+public val None: MochiScreenCorners = MochiScreenCorners(0f, 0f, 0f, 0f)
+public fun rememberMochiScreenCorners(): MochiScreenCorners = rememberPlatformScreenCorners()
+### FILE \navigation\SharedBarFrame.kt
+### FILE \navigation\SharedBarMorph.kt
+### FILE \navigation\SharedBarMotion.kt
+### FILE \navigation\SharedBarSlots.kt
+### FILE \navigation\TabletTitleLayout.kt
+public class MochiTitleBarReservation(
+public val leadingWidth: Dp,
+public val centerWidth: Dp,
+public val centerOffset: Dp = 0.dp,
+public val LocalMochiTitleBarReservation: ProvidableCompositionLocal<MochiTitleBarReservation?> =
+### FILE \overlay\InWindowOverlay.kt
+### FILE \picker\CalendarGeometry.kt
+### FILE \picker\ColorPickerParts.kt
+### FILE \picker\ColorPickerState.kt
+### FILE \picker\ColorSpaces.kt
+### FILE \picker\DateRangeText.kt
+### FILE \picker\MochiCalendar.kt
+public sealed interface MochiDateSelection {
+public data class Single(val date: MochiDate?) : MochiDateSelection
+public data class Range(val start: MochiDate?, val end: MochiDate?) : MochiDateSelection
+public data class MochiCalendarColors(
+public object MochiCalendarDefaults {
+public val CellHeight: Dp = 44.dp
+public val SelectionSize: Dp = 40.dp
+public fun colors(
+public fun firstDayOfWeek(): Int {
+public fun MochiCalendar(
+### FILE \picker\MochiColorPicker.kt
+public object MochiColorPickerDefaults {
+public val WellSize: Dp = 28.dp
+public fun MochiColorWell(
+public fun MochiColorWell(
+public fun MochiColorPickerSheet(
+### FILE \picker\MochiDateField.kt
+public data class MochiDateFieldColors(
+public object MochiDateFieldDefaults {
+public fun colors(
+public val ContentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+public fun dateFormatter(): (MochiDate) -> String {
+public fun timeFormatter(): (MochiTime) -> String {
+public fun MochiDateField(
+public fun MochiTimeField(
+### FILE \picker\MochiDateRangeField.kt
+public object MochiDateRangeFieldDefaults {
+public fun formatter(): (MochiDate, MochiDate) -> String {
+public fun MochiDateRangeField(
+### FILE \picker\MochiDateTime.kt
+public data class MochiDate(val year: Int, val month: Int, val day: Int) : Comparable<MochiDate> {
+public val epochDay: Long get() = toEpochDay(year, month, day)
+public val dayOfWeek: Int get() = ((epochDay + 3).mod(7L) + 1).toInt()
+public val lengthOfMonth: Int get() = daysInMonth(year, month)
+public fun plusDays(days: Long): MochiDate = ofEpochDay(epochDay + days)
+public fun plusMonths(months: Int): MochiDate {
+public fun firstOfMonth(): MochiDate = MochiDate(year, month, 1)
+public fun today(): MochiDate {
+public fun isLeapYear(year: Int): Boolean = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+public fun daysInMonth(year: Int, month: Int): Int = when (month) {
+public fun ofEpochDay(epochDay: Long): MochiDate {
+public fun fromLocalDate(date: java.time.LocalDate): MochiDate = MochiDate(date.year, date.monthValue, date.dayOfMonth)
+public fun MochiDate.toLocalDate(): java.time.LocalDate = java.time.LocalDate.of(year, month, day)
+public data class MochiTime(val hour: Int, val minute: Int, val second: Int = 0) : Comparable<MochiTime> {
+public val hour12: Int get() = ((hour + 11) % 12) + 1
+public val isPm: Boolean get() = hour >= 12
+public fun now(): MochiTime {
+public fun of12(hour12: Int, minute: Int, pm: Boolean): MochiTime = MochiTime((hour12 % 12) + if (pm) 12 else 0, minute)
+public fun fromLocalTime(time: java.time.LocalTime): MochiTime = MochiTime(time.hour, time.minute, time.second)
+public fun MochiTime.toLocalTime(): java.time.LocalTime = java.time.LocalTime.of(hour, minute, second)
+### FILE \picker\MochiDateTimePickers.kt
+public fun MochiTimePicker(
+public fun MochiDatePicker(
+public fun MochiDurationPicker(
+### FILE \picker\MochiSeedPalette.kt
+public object MochiSeedPaletteDefaults {
+public val SwatchSize: Dp = 52.dp
+public val MinGap: Dp = 12.dp
+public val Seeds: ImmutableList<Color> = persistentListOf(
+public fun MochiSeedPalette(
+public fun MochiSeedSwatch(
+### FILE \picker\MochiWheelPicker.kt
+public data class MochiWheelPickerColors(
+public object MochiWheelPickerDefaults {
+public val ItemHeight: Dp = 36.dp
+public val SelectionInset: Dp = 0.dp
+public fun colors(
+public fun textStyle(): TextStyle {
+public fun MochiWheelPicker(
+public fun MochiWheelPickerGroup(
+### FILE \picker\PickerPlatform.kt
+### FILE \picker\WheelGeometry.kt
+### FILE \shape\FocusModality.kt
+### FILE \shape\G2Shape.kt
+public fun G2RoundedShape(radius: Dp, smoothing: Float = 1f): Shape = ContinuousRoundedRectangle(radius, continuityFor(smoothing))
+public val G2PillShape: Shape = MochiCapsule
+### FILE \shape\MochiBorder.kt
+public fun Modifier.mochiBorder(width: Dp, color: Color, shape: Shape): Modifier = this then BorderElement(width, color, shape)
+### FILE \shape\MochiConcentric.kt
+public object MochiConcentric {
+public val Minimum: Dp = 4.dp
+public fun inner(outer: Dp, inset: Dp, minimum: Dp = Minimum): Dp = (outer - inset).coerceAtLeast(minimum)
+public val current: Dp?
+public fun shape(fallback: Dp = 16.dp, extraInset: Dp = 0.dp): Shape {
+public fun MochiConcentricContainer(corner: Dp, padding: Dp, content: @Composable () -> Unit) {
+### FILE \shape\MochiConcentricGuides.kt
+### FILE \shape\MochiContinuity.kt
+public object MochiContinuity : Continuity {
+public fun MochiRoundedRectangle(radius: Dp): ContinuousRoundedRectangle = ContinuousRoundedRectangle(radius, MochiContinuity)
+public val MochiCapsule: Shape = ContinuousCapsule(MochiContinuity)
+### FILE \shape\MochiExpressiveShapes.kt
+public object MochiExpressiveShapes {
+public val Circle: MochiPolygon by shapeLazy("Circle") { RoundedPolygon.circle(numVertices = 10) }
+public val Square: MochiPolygon by shapeLazy("Square") {
+public val Slanted: MochiPolygon by shapeLazy("Slanted", ::buildSlanted)
+public val Arch: MochiPolygon by shapeLazy("Arch", ::buildArch)
+public val Fan: MochiPolygon by shapeLazy("Fan", ::buildFan)
+public val Arrow: MochiPolygon by shapeLazy("Arrow", ::buildArrow)
+public val SemiCircle: MochiPolygon by shapeLazy("SemiCircle", ::buildSemiCircle)
+public val Oval: MochiPolygon by shapeLazy("Oval") { RoundedPolygon.circle().scaled(1f, 0.64f).rotatedDegrees(-45f) }
+public val Pill: MochiPolygon by shapeLazy("Pill", ::buildPill)
+public val Triangle: MochiPolygon by shapeLazy("Triangle") {
+public val Diamond: MochiPolygon by shapeLazy("Diamond", ::buildDiamond)
+public val ClamShell: MochiPolygon by shapeLazy("ClamShell", ::buildClamShell)
+public val Pentagon: MochiPolygon by shapeLazy("Pentagon", ::buildPentagon)
+public val Gem: MochiPolygon by shapeLazy("Gem", ::buildGem)
+public val Sunny: MochiPolygon by shapeLazy("Sunny") {
+public val VerySunny: MochiPolygon by shapeLazy("VerySunny", ::buildVerySunny)
+public val Cookie4Sided: MochiPolygon by shapeLazy("Cookie4Sided", ::buildCookie4)
+public val Cookie6Sided: MochiPolygon by shapeLazy("Cookie6Sided", ::buildCookie6)
+public val Cookie7Sided: MochiPolygon by shapeLazy("Cookie7Sided") {
+public val Cookie9Sided: MochiPolygon by shapeLazy("Cookie9Sided") {
+public val Cookie12Sided: MochiPolygon by shapeLazy("Cookie12Sided") {
+public val Ghostish: MochiPolygon by shapeLazy("Ghostish", ::buildGhostish)
+public val Clover4Leaf: MochiPolygon by shapeLazy("Clover4Leaf", ::buildClover4)
+public val Clover8Leaf: MochiPolygon by shapeLazy("Clover8Leaf", ::buildClover8)
+public val Burst: MochiPolygon by shapeLazy("Burst", ::buildBurst)
+public val SoftBurst: MochiPolygon by shapeLazy("SoftBurst", ::buildSoftBurst)
+public val Boom: MochiPolygon by shapeLazy("Boom", ::buildBoom)
+public val SoftBoom: MochiPolygon by shapeLazy("SoftBoom", ::buildSoftBoom)
+public val Flower: MochiPolygon by shapeLazy("Flower", ::buildFlower)
+public val Puffy: MochiPolygon by shapeLazy("Puffy") { buildPuffy().scaled(1f, 0.742f) }
+public val PuffyDiamond: MochiPolygon by shapeLazy("PuffyDiamond", ::buildPuffyDiamond)
+public val PixelCircle: MochiPolygon by shapeLazy("PixelCircle", ::buildPixelCircle)
+public val PixelTriangle: MochiPolygon by shapeLazy("PixelTriangle", ::buildPixelTriangle)
+public val Bun: MochiPolygon by shapeLazy("Bun", ::buildBun)
+public val Heart: MochiPolygon by shapeLazy("Heart", ::buildHeart)
+public val Squircle: MochiPolygon by shapeLazy("Squircle") {
+public val Hexagon: MochiPolygon by lazy(LazyThreadSafetyMode.PUBLICATION) {
+public val Octagon: MochiPolygon by lazy(LazyThreadSafetyMode.PUBLICATION) {
+public val Shield: MochiPolygon by shapeLazy("Shield", ::buildShield)
+public val Drop: MochiPolygon by shapeLazy("Drop", ::buildDrop)
+public val catalog: ImmutableList<MochiShapeInfo> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+public val materialCatalog: ImmutableList<MochiShapeInfo> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+public val cornerScaleCatalog: ImmutableList<MochiCornerScaleInfo> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+public fun byId(id: String): MochiShapeInfo? {
+public fun search(query: String, category: MochiShapeCategory? = null, source: List<MochiShapeInfo> = catalog): List<MochiShapeInfo> =
+public fun searchCorners(query: String): List<MochiCornerScaleInfo> =
+### FILE \shape\MochiFocusRing.kt
+public object MochiFocusRingDefaults {
+public val Width: Dp = 2.dp
+public fun color(): Color = MochiTheme.colorScheme.primary
+public fun Modifier.mochiFocusRing(
+### FILE \shape\MochiPolygon.kt
+public class MochiPolygon private constructor(
+public val rotationDegrees: Float,
+public val aspectFit: Boolean,
+public fun writePath(
+public fun rotated(degrees: Float): MochiPolygon {
+public fun aspectFitted(fit: Boolean = true): MochiPolygon {
+public fun circle(vertices: Int = 10): MochiPolygon {
+public fun regular(vertices: Int, rounding: Float = 0.2f, smoothing: Float = 0.6f, rotationDegrees: Float = -90f): MochiPolygon {
+public fun star(
+public fun pill(width: Float = 1.6f, height: Float = 1f, smoothing: Float = 0.6f): MochiPolygon {
+public fun vertices(points: FloatArray, rounding: Float = 0f, smoothing: Float = 0.6f): MochiPolygon {
+public fun vertices(points: List<Offset>, rounding: Float = 0f, smoothing: Float = 0.6f): MochiPolygon {
+### FILE \shape\MochiShapeCatalog.kt
+public enum class MochiShapeCategory(public val titleZh: String, public val titleEn: String) {
+public class MochiShapeInfo internal constructor(
+public val id: String,
+public val kebabName: String,
+public val titleZh: String,
+public val titleEn: String,
+public val category: MochiShapeCategory,
+public val shape: MochiPolygon,
+public val tags: ImmutableList<String>,
+public val keywordsZh: ImmutableList<String>,
+public val isMaterialExpressive: Boolean = true,
+public class MochiCornerScaleInfo internal constructor(
+public val id: String,
+public val titleZh: String,
+public val radiusDp: Int,
+public val usageZh: String,
+public val keywords: ImmutableList<String>,
+### FILE \shape\MochiShapeMorph.kt
+public object MochiShapeMorphDefaults {
+public val Spring: FiniteAnimationSpec<Float> = MochiSprings.snappy(300)
+public val PressDownSpring: FiniteAnimationSpec<Float> = MochiMotionTokens.PressDown
+public val PressReleaseSpring: FiniteAnimationSpec<Float> = MochiMotionTokens.PressRelease
+public val SelectSpring: FiniteAnimationSpec<Float> = MochiMotionTokens.Control
+public val CornerSpring: AnimationSpec<Dp> = spring(dampingRatio = 0.8f, stiffness = 380f)
+public class MochiShapeMorph(public val start: MochiPolygon, public val end: MochiPolygon) {
+public fun writePath(
+public fun shape(progress: Float, rotationDegrees: Float = 0f, aspectFit: Boolean = false): Shape {
+public fun rememberMochiMorphShape(
+public fun rememberMochiInteractivePolygonShape(
+public fun rememberMochiAnimatedCornerShape(radius: Dp, spec: AnimationSpec<Dp> = MochiShapeMorphDefaults.CornerSpring): Shape {
+public fun rememberMochiAnimatedCornerShape(
+### FILE \shape\MochiSuperellipse.kt
+public class MochiSuperellipse(private val exponent: Float = 5f) : Shape {
+### FILE \theme\DynamicColorScheme.kt
+public fun dynamicMochiColorScheme(dark: Boolean = isSystemInDarkTheme(), pureBlackDark: Boolean = false): MochiColorScheme =
+public fun dynamicMochiColorScheme(dark: Boolean = isSystemInDarkTheme()): MochiColorScheme =
+### FILE \theme\MochiColorScheme.kt
+public data class MochiColorScheme(
+public fun withPureBlackDark(enabled: Boolean = true): MochiColorScheme {
+public enum class PaletteStyle { TonalSpot, Expressive, Vibrant, Content, Fidelity, Neutral }
+public val DefaultKeyColor: Color = Color(0xFF2B6A5A)
+public fun lightColorScheme(
+public fun darkColorScheme(
+public fun darkColorScheme(
+### FILE \theme\MochiControlDefaults.kt
+public data class MochiControlColors(
+public val container: Color,
+public val content: Color,
+public val selectedContainer: Color,
+public val selectedContent: Color,
+public val disabledContainer: Color,
+public val disabledContent: Color,
+public val pressedOverlay: Color,
+public fun containerColor(enabled: Boolean = true, selected: Boolean = false, pressed: Boolean = false): Color {
+public fun contentColor(enabled: Boolean = true, selected: Boolean = false): Color = when {
+public object MochiControlDefaults {
+public fun colors(
+### FILE \theme\MochiControlPalette.kt
+public data class MochiControlPalette(
+public val LocalMochiControlPalette: androidx.compose.runtime.ProvidableCompositionLocal<MochiControlPalette?> =
+### FILE \theme\MochiDefaults.kt
+public object MochiDefaults {
+public val MediumWidth: Dp = 600.dp
+public val ExpandedWidth: Dp = 840.dp
+public val ContentMaxWidth: Dp = 640.dp
+public fun widthClass(width: Dp): MochiWidthClass = when {
+public fun availableWidth(): Dp = safeWindowWidth()
+public fun widthClass(): MochiWidthClass = widthClass(availableWidth())
+public fun isCompactHeight(): Boolean = compactWindowHeight()
+public val PageHorizontalPadding: Dp = 16.dp
+public val SectionSpacing: Dp = 28.dp
+public val StageSpacing: Dp = 36.dp
+public fun controlThumb(): Color = LocalMochiControlPalette.current?.thumb ?: Color.White
+public fun sliderThumb(): Color = LocalMochiControlPalette.current?.sliderThumb ?: Color.White
+public fun controlTrack(): Color = LocalMochiControlPalette.current?.inactiveTrack?.takeIf { it != Color.Unspecified } ?: fill()
+public fun switchTrack(): Color =
+public fun selectedIndicator(): Color = MochiTheme.colorScheme.secondaryContainer
+public fun selectedContent(glass: Boolean = false): Color = LocalMochiControlPalette.current?.tabSelected?.takeIf { it.isSpecified }
+public fun scrim(): Color = Color.Black.copy(alpha = if (MochiTheme.colorScheme.isDark) 0.5f else 0.3f)
+public fun groupedBackground(): Color = MochiTheme.colorScheme.run {
+public fun sheetBackground(): Color = MochiTheme.colorScheme.run {
+public fun fill(): Color = LocalMochiControlPalette.current?.fill?.takeIf { it != Color.Unspecified }
+public fun groupedContainer(): Color = MochiTheme.colorScheme.run {
+public val LocalMochiElevated: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+public val LocalMochiTonalSurfaces: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+### FILE \theme\MochiGlass.kt
+public enum class MochiGlassStyle {
+public data class MochiGlass(
+public fun fallbackColor(dark: Boolean): Color = fallback ?: when {
+public object MochiGlassDefaults {
+public val Regular: MochiGlass = MochiGlass()
+public val Thick: MochiGlass = MochiGlass(style = MochiGlassStyle.Thick)
+public val TintedBlue: MochiGlass = MochiGlass(tint = Color(0xFF0A84FF))
+public fun mochiGlassMaterials(
+### FILE \theme\MochiGraphics.kt
+public enum class MochiGraphicsLevel {
+public object MochiGraphics {
+public var glslEnabled: Boolean by mutableStateOf(true)
+public var forceGlsl: Boolean by mutableStateOf(false)
+public var legacyFullLiquidGlass: Boolean by mutableStateOf(false)
+public var level: MochiGraphicsLevel by mutableStateOf(MochiGraphicsLevel.High)
+public val blur: Boolean
+public val shaders: Boolean
+public val softShadows: Boolean
+public val blurScale: Float
+public val reveal: Boolean
+public val softReveal: Boolean
+### FILE \theme\MochiIcons.kt
+public fun interface MochiIconProvider {
+public fun resolve(key: String, filled: Boolean): ImageVector?
+public val LocalMochiIconProvider: androidx.compose.runtime.ProvidableCompositionLocal<MochiIconProvider?> =
+public fun ProvideMochiIcons(provider: MochiIconProvider?, content: @Composable () -> Unit) {
+public fun MochiIcon(
+public val LocalMochiSymbolWeight: androidx.compose.runtime.ProvidableCompositionLocal<FontWeight> =
+public val LocalMochiIconDraw: androidx.compose.runtime.ProvidableCompositionLocal<(() -> Float)?> =
+### FILE \theme\MochiLook.kt
+public class MochiLook internal constructor(
+public val colors: MochiLookColors,
+public val pureBlackDark: Boolean?,
+public val textStyles: MochiTextStyles?,
+public val lists: MochiListStyle,
+public val controls: MochiControlStyle?,
+public val glass: MochiGlass?,
+public val topBar: MochiTopBarStyle?,
+public val materials: MochiMaterials = run {
+public fun customize(block: MochiLookBuilder.() -> Unit): MochiLook = MochiLookBuilder(this).apply(block).build()
+public class MochiLookBuilder internal constructor(look: MochiLook) {
+public var colors: MochiLookColors = look.colors
+public var pureBlackDark: Boolean? = look.pureBlackDark
+public var textStyles: MochiTextStyles? = look.textStyles
+public var lists: MochiListStyle = look.lists
+public var controls: MochiControlStyle? = look.controls
+public var glass: MochiGlass? = look.glass
+public var topBar: MochiTopBarStyle? = look.topBar
+public enum class MochiListStyle { Grouped, Separate }
+public object MochiLooks {
+public val Mochi: MochiLook = MochiLook(
+### FILE \theme\MochiLookColors.kt
+public interface MochiLookColors {
+public val tonalSurfaces: Boolean get() = false
+public fun colorScheme(isDark: Boolean, pureBlackDark: Boolean?): MochiColorScheme
+public fun controlPalette(isDark: Boolean): MochiControlPalette? = null
+public fun providedValues(isDark: Boolean, pureBlackDark: Boolean?): List<ProvidedValue<*>> = emptyList()
+public val Wallpaper: MochiLookColors = wallpaper()
+public fun wallpaper(
+public fun seed(
+public fun custom(light: MochiColorScheme, dark: MochiColorScheme): MochiLookColors = CustomLookColors(light, dark)
+### FILE \theme\MochiLookTheme.kt
+public fun MochiTheme(
+public fun MochiLookScope(look: MochiLook, isDark: Boolean = MochiTheme.colorScheme.isDark, content: @Composable () -> Unit) {
+### FILE \theme\MochiMaterials.kt
+public data class MochiMaterials(
+public val LocalMochiMaterials: androidx.compose.runtime.ProvidableCompositionLocal<MochiMaterials> =
+public fun MochiMaterialsScope(materials: MochiMaterials, content: @Composable () -> Unit) {
+public enum class MochiTopBarStyle {
+public val blurs: Boolean get() = this == GradientBlur || this == Frosted
+public data class MochiScrollEdge(
+public val Default: MochiScrollEdge = MochiScrollEdge()
+public fun of(style: MochiTopBarStyle): MochiScrollEdge = when (style) {
+### FILE \theme\MochiMotionScheme.kt
+public data class MochiMotionScheme(
+public fun defaultMotionScheme(): MochiMotionScheme = DefaultMotionScheme
+### FILE \theme\MochiShadows.kt
+public data class MochiShadowLevel(
+public fun resolve(density: Density, dark: Boolean, visibility: Float = 1f): MochiMetaballShadow = with(density) {
+public fun lerp(start: MochiShadowLevel, stop: MochiShadowLevel, fraction: Float): MochiShadowLevel {
+public data class MochiShadows(
+public val None: MochiShadows = MochiShadowLevel(0.dp, 0.dp, 0.dp, 0f, 0f, 0.dp, 0.dp, 0f, 0f).let {
+### FILE \theme\MochiShapes.kt
+public data class MochiShapes(
+public fun defaultShapes(): MochiShapes = DefaultShapes
+### FILE \theme\MochiTextMetrics.kt
+public fun Modifier.mochiOpticalLeading(style: TextStyle): Modifier =
+### FILE \theme\MochiTextStyles.kt
+public data class MochiTextStyles(
+public fun MochiTextStyles.withSerifDisplay(): MochiTextStyles =
+public fun defaultTextStyles(): MochiTextStyles = DefaultTextStyles
+public fun TextStyle.emphasized(): TextStyle {
+public fun TextStyle.prominent(): TextStyle = if (fontWeight == FontWeight.Bold) this else copy(fontWeight = FontWeight.Bold)
+### FILE \theme\MochiTheme.kt
+public fun MochiTheme(
+public fun MochiTheme(
+public fun animateMochiColorScheme(target: MochiColorScheme, animate: Boolean = true): MochiColorScheme {
+public fun MochiTheme(
+public fun MochiTheme(
+public fun MochiHostTheme(
+public object MochiTheme {
+public val colorScheme: MochiColorScheme
+public val textStyles: MochiTextStyles
+public val shapes: MochiShapes
+public val motionScheme: MochiMotionScheme
+public val materials: MochiMaterials
+public val shadows: MochiShadows
+public val LocalContentColor: ProvidableCompositionLocal<Color> = compositionLocalOf { Color.Black }
+public val LocalTextStyle: ProvidableCompositionLocal<TextStyle> = compositionLocalOf { TextStyle.Default }
+### FILE \theme\MochiWindowEffects.kt
+### FILE \theme\MochiWindowSize.kt
+public enum class MochiWidthClass {
+public val LocalMochiReflowSpec: ProvidableCompositionLocal<FiniteAnimationSpec<Float>?> = staticCompositionLocalOf { null }
+public fun mochiReflowProgress(expanded: Boolean): Float = rememberReflowFraction(expanded).value.coerceIn(0f, 1f)
+public val LocalMochiContentMaxWidth: ProvidableCompositionLocal<Dp> = compositionLocalOf { MochiDefaults.ContentMaxWidth }
+### FILE \theme\ThemeController.kt
+public enum class ColorSchemeMode { System, Light, Dark, MonetSystem, MonetLight, MonetDark }
+public fun ColorSchemeMode.isDark(systemDark: Boolean): Boolean = when (this) {
+public class ThemeController(
+public var colorSchemeMode: ColorSchemeMode by mutableStateOf(colorSchemeMode)
+public var keyColor: Color by mutableStateOf(keyColor)
+public var paletteStyle: PaletteStyle by mutableStateOf(paletteStyle)
+public var contrastLevel: Double by mutableStateOf(contrastLevel)
+public var pureBlackDark: Boolean by mutableStateOf(pureBlackDark)
+public var tonalSurfaces: Boolean by mutableStateOf(false)
+public fun currentColorScheme(): MochiColorScheme {
+public fun colorScheme(isDark: Boolean, pureBlackDark: Boolean = this.pureBlackDark): MochiColorScheme {
+public fun colorScheme(isDark: Boolean): MochiColorScheme = colorScheme(isDark, pureBlackDark = this.pureBlackDark)
+### FILE \utils\ClippedLayer.kt
+### FILE \utils\MochiHaptics.kt
+public enum class MochiHapticProfile {
+public class MochiHaptics internal constructor(private val view: HapticTarget?, private val profile: MochiHapticProfile) {
+public fun tapOpen() {
+public fun longPress() {
+public fun tick() {
+public fun confirm() {
+public fun threshold() {
+public fun reject() {
+public val NoOp: MochiHaptics = MochiHaptics(view = null, profile = MochiHapticProfile.Off)
+public fun rememberMochiHaptics(profile: MochiHapticProfile = MochiHapticProfile.IosLike): MochiHaptics {
+### FILE \utils\MochiMath.kt
+### FILE \utils\MochiPrerendered.kt
+public fun MochiPrerendered(key: Any, modifier: Modifier = Modifier, settleMillis: Long = 250L, content: @Composable BoxScope.() -> Unit) {
+### FILE \utils\MochiRuntimeShader.kt
+### FILE \utils\Platform.kt
+### FILE \utils\Strings.kt
+### FILE \utils\ViewportBounds.kt
+public val LocalMochiViewportBounds: ProvidableCompositionLocal<IntRect?> = staticCompositionLocalOf { null }
+public val LocalMochiIgnoreStatusBarInsets: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
