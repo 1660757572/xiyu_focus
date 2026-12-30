@@ -53,9 +53,16 @@
         </activity>
 
         <service
-            android:name=".focus.FocusService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
+            android:name=".focus.LiveActivityService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService">
+            <!-- 媒体通道：系统靠这两个动作找到会话，锁屏与耳机才管得上。 -->
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </service>
 
     </application>
 

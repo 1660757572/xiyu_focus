@@ -13,11 +13,14 @@ import com.tideisle.core.design.TideisleColorSource
 import com.tideisle.core.design.TideisleDarkMode
 import com.tideisle.core.design.TideisleGlass
 import com.tideisle.core.design.TideisleListStyle
+import com.tideisle.core.design.TideisleTabLabelPosition
+import com.tideisle.core.design.TideisleTabLabels
 import com.tideisle.core.design.TideisleTheme
 import com.tideisle.core.design.TideisleTopBar
 import kotlinx.collections.immutable.persistentListOf
 import ui.feice.mochi.basic.MochiSegmentedControl
 import ui.feice.mochi.basic.MochiSlider
+import ui.feice.mochi.basic.MochiSwitch
 import ui.feice.mochi.basic.Text
 import ui.feice.mochi.icons.MochiLucideIcon
 import ui.feice.mochi.list.MochiListDefaults
@@ -27,6 +30,7 @@ import ui.feice.mochi.navigation.MochiBackButton
 import ui.feice.mochi.navigation.MochiLazyLargeTitleScaffold
 import ui.feice.mochi.theme.MochiDefaults
 import ui.feice.mochi.theme.MochiLookScope
+import ui.feice.mochi.theme.MochiTheme
 
 /**
  * 「外观」二级页。
@@ -93,6 +97,16 @@ fun AppearanceScreen(
             AppearanceListSection(
                 selected = appearance.listStyle,
                 onSelect = { onAppearanceChange(appearance.copy(listStyle = it)) },
+            )
+        }
+        item(key = "appearance-tab") {
+            AppearanceTabSection(
+                labels = appearance.tabLabels,
+                position = appearance.tabLabelPosition,
+                collapseOnScroll = appearance.tabCollapseOnScroll,
+                onLabelsChange = { onAppearanceChange(appearance.copy(tabLabels = it)) },
+                onPositionChange = { onAppearanceChange(appearance.copy(tabLabelPosition = it)) },
+                onCollapseChange = { onAppearanceChange(appearance.copy(tabCollapseOnScroll = it)) },
             )
         }
     }
@@ -290,4 +304,59 @@ private fun topBarLabel(option: TideisleTopBar): String = when (option) {
     TideisleTopBar.GradientBlur -> "渐进式模糊"
     TideisleTopBar.SolidFade -> "纯色渐隐"
     TideisleTopBar.TranslucentFade -> "半透明渐隐"
+}
+
+/**
+ * 标签栏。
+ *
+ * 标签栏的文字有三种显示方式，位置有两种排法，
+ * 外加一个「滚动时收起」的开关，三样都交给库里的标签栏行为去执行。
+ */
+@Composable
+private fun AppearanceTabSection(
+    labels: TideisleTabLabels,
+    position: TideisleTabLabelPosition,
+    collapseOnScroll: Boolean,
+    onLabelsChange: (TideisleTabLabels) -> Unit,
+    onPositionChange: (TideisleTabLabelPosition) -> Unit,
+    onCollapseChange: (Boolean) -> Unit,
+) {
+    MochiListSection(header = "标签栏", footer = "文字放在图标右边时，只有选中的那一项会展开文字") {
+        TideisleTabLabels.entries.forEach { option ->
+            MochiListRow(
+                title = option.label,
+                checked = labels == option,
+                selected = labels == option,
+                onClick = { onLabelsChange(option) },
+            )
+        }
+        Column(Modifier.padding(horizontal = MochiListDefaults.TextRowPadding)) {
+            Spacer(Modifier.height(MochiDefaults.SectionSpacing))
+            Text(
+                text = "文字位置",
+                style = MochiTheme.textStyles.subhead,
+            )
+            Spacer(Modifier.height(8.dp))
+            MochiSegmentedControl(
+                selectedIndex = TideisleTabLabelPosition.entries.indexOf(position),
+                onSelect = { onPositionChange(TideisleTabLabelPosition.entries[it]) },
+                items = persistentListOf(
+                    TideisleTabLabelPosition.Below.label,
+                    TideisleTabLabelPosition.Beside.label,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(MochiDefaults.SectionSpacing))
+        }
+        MochiListRow(
+            title = "滚动时收起标签栏",
+            subtitle = "往下翻内容时标签栏缩起来，往上翻时回来",
+            trailing = {
+                MochiSwitch(
+                    checked = collapseOnScroll,
+                    onCheckedChange = onCollapseChange,
+                )
+            },
+        )
+    }
 }

@@ -13,8 +13,8 @@ android {
         applicationId = "com.tideisle.focus"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode = 2
+        versionName = "0.0.2"
     }
 
     signingConfigs {
@@ -80,13 +80,15 @@ dependencies {
     implementation(project(":feature:island"))
     implementation(project(":feature:sound"))
     implementation(project(":feature:stats"))
-    implementation(project(":feature:social"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.service)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    // 媒体通道：白噪音挂进系统媒体会话，通知栏与锁屏才管得住。
+    implementation(libs.androidx.media3.session)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.window)
     implementation(libs.kotlinx.coroutines.android)

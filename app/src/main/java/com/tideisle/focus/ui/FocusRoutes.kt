@@ -40,21 +40,24 @@ fun FocusRunRoute(
     val state by engine.uiState.collectAsState()
     val mixLayers by container.mixLayers.collectAsState()
 
-    val layers = remember(state.soundscapeId, mixLayers) {
-        val scene = SoundscapeCatalog.byId(state.soundscapeId)
-        scene?.layers?.map { spec ->
-            val current = mixLayers.firstOrNull { it.layerId == spec.layerId }
+    // 组合里的每条氛围各有几层，层名会重复，所以带上氛围标识与名称。
+    val layers = remember(mixLayers) {
+        mixLayers.map { layer ->
             FocusLayerControl(
-                layerId = spec.layerId.name,
-                label = spec.layerId.label,
-                volume = current?.volume ?: spec.layerId.defaultVolume,
-                enabled = current?.enabled ?: spec.enabled,
+                soundscapeId = layer.soundscapeId,
+                layerId = layer.layerId.name,
+                ambienceTitle = com.tideisle.core.audio.SoundscapeCatalog.byId(layer.soundscapeId)?.title
+                    ?: layer.soundscapeId,
+                label = layer.layerId.label,
+                volume = layer.volume,
+                enabled = layer.enabled,
             )
-        }.orEmpty()
+        }
     }
 
-    // 进入页面即把当前音景铺到混音引擎上。
-    LaunchedEffect(state.soundscapeId, mixLayers) {
+    // 进入页面即把当前氛围铺到混音引擎上。
+    // 键只取选中的氛围：混音层一变就重铺会绕成死循环。
+    LaunchedEffect(state.soundscapeId) {
         container.applyMix(state.soundscapeId)
     }
 
@@ -77,18 +80,27 @@ fun FocusRunRoute(
             userId = userId,
         )
         val island = container.islandRepository.findIsland(userId)
-        val result = settler.settle(
-            session = session,
-            taskCompleted = false,
-            weather = island?.weather ?: WeatherKind.Clear,
-            season = island?.season ?: com.tideisle.core.data.model.SeasonKind.ofMonth(TideisleClock.currentMonth()),
-        )
+        // 结算写库可能失败。失败也不能把用户卡在这一轮里：
+        // 退回到一份没有生长值的结算单，人还在终点线上。
+        val result = runCatching {
+            settler.settle(
+                session = session,
+                taskCompleted = false,
+                weather = island?.weather ?: WeatherKind.Clear,
+                season = island?.season ?: com.tideisle.core.data.model.SeasonKind.ofMonth(TideisleClock.currentMonth()),
+            )
+        }.getOrNull()
         // 「不要分心」判定超限时会把原因写进来，这里把它带到结算页上。
         val termination = container.terminationNotice.value
         container.terminationNotice.value = null
-        container.settlementState.value = result.copy(notice = termination ?: state.notice)
-        // 专注结束，音景淡出：不该在结算页上继续响。
-        container.audioMixer.fadeOut(1200L)
+        container.settlementState.value = (result ?: SettlementUiState(
+            sessionId = session.id,
+            durationSec = session.actualSec,
+            purity = session.purity,
+            status = session.status,
+        )).copy(notice = termination ?: state.notice)
+        // 专注结束，氛围淡出：不该在结算页上继续响。
+        runCatching { container.audioMixer.fadeOut(1200L) }
         engine.clearDraft()
         // 这一轮到此为止，运行页不该再留着旧倒计时。
         engine.resetAfterSettlement()
@@ -102,11 +114,11 @@ fun FocusRunRoute(
         onResume = engine::resume,
         onAbandon = engine::abandon,
         onContinue = engine::continueAfterInterrupt,
-        onLayerVolume = { layerId, volume ->
-            container.updateLayerVolume(layerId, volume)
+        onLayerVolume = { soundscapeId, layerId, volume ->
+            container.updateLayerVolume(soundscapeId, layerId, volume)
         },
-        onLayerToggle = { layerId ->
-            container.toggleLayer(layerId)
+        onLayerToggle = { soundscapeId, layerId ->
+            container.toggleLayer(soundscapeId, layerId)
         },
         modifier = modifier,
     )
@@ -148,7 +160,10 @@ fun MeTab(
     appearance: com.tideisle.core.design.TideisleAppearance,
     updateAppearance: (com.tideisle.core.design.TideisleAppearance) -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenAccessibility: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onOpenPermissions: () -> Unit,
+    onOpenAbout: () -> Unit,
     onOpenWhitelist: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -157,12 +172,9 @@ fun MeTab(
             start = true,
             breakEnd = true,
             report = true,
-            visit = false,
             streak = false,
         ),
     )
-    val fontScale by container.settings.fontScale.collectAsState(initial = 1)
-    val socialEnabled by container.settings.socialEnabled.collectAsState(initial = true)
     val defaultDuration by container.settings.defaultDuration.collectAsState(initial = 25)
     val defaultIntensity by container.settings.defaultIntensity.collectAsState(initial = "Standard")
     val audioOnLaunch by container.settings.audioOnLaunch.collectAsState(initial = false)
@@ -183,16 +195,13 @@ fun MeTab(
             distractionGraceSec = distraction.graceSec,
             distractionMaxLeaves = distraction.maxLeaves,
             whitelistCount = distraction.whitelist.size,
-            fontScale = fontScale,
-            socialEnabled = socialEnabled,
         ),
         onOpenAppearance = onOpenAppearance,
+        onOpenAccessibility = onOpenAccessibility,
+        onOpenNotifications = onOpenNotifications,
         onOpenPermissions = onOpenPermissions,
+        onOpenAbout = onOpenAbout,
         onOpenWhitelist = onOpenWhitelist,
-        onAppearanceChange = updateAppearance,
-        onNotificationChange = { value ->
-            container.applicationScope.launch { container.settings.setNotifications(value) }
-        },
         onDefaultDurationChange = { value ->
             container.applicationScope.launch { container.settings.setDefaultDuration(value) }
         },
@@ -216,12 +225,74 @@ fun MeTab(
         onDistractionMaxLeavesChange = { value ->
             container.applicationScope.launch { container.settings.setDistractionMaxLeaves(value) }
         },
+        modifier = modifier,
+    )
+}
+
+/**
+ * 「无障碍」二级页。
+ *
+ * 字号改的是整页文字缩放，写进设置后由应用根订阅，
+ * 这里的开关只是把新档位写回去。
+ */
+@Composable
+fun AccessibilityRoute(
+    container: AppContainer,
+    appearance: com.tideisle.core.design.TideisleAppearance,
+    updateAppearance: (com.tideisle.core.design.TideisleAppearance) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fontScale by container.settings.fontScale.collectAsState(initial = 1)
+
+    AccessibilityScreen(
+        fontScale = fontScale,
+        highContrast = appearance.highContrast,
         onFontScaleChange = { value ->
             container.applicationScope.launch { container.settings.setFontScale(value) }
         },
-        onSocialEnabledChange = { value ->
-            container.applicationScope.launch { container.settings.setSocialEnabled(value) }
+        onHighContrastChange = { value ->
+            updateAppearance(appearance.copy(highContrast = value))
         },
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+/**
+ * 「通知与实时活动」二级页。
+ */
+@Composable
+fun NotificationsRoute(
+    container: AppContainer,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val notifications by container.settings.notifications.collectAsState(
+        initial = com.tideisle.core.data.settings.NotificationSettings(
+            start = true,
+            breakEnd = true,
+            report = true,
+            streak = false,
+        ),
+    )
+    val liveActivityFocus by container.settings.liveActivityFocus.collectAsState(initial = true)
+    val liveActivityAmbient by container.settings.liveActivityAmbient.collectAsState(initial = true)
+
+    NotificationsScreen(
+        notifications = notifications,
+        liveActivityFocus = liveActivityFocus,
+        liveActivityAmbient = liveActivityAmbient,
+        onNotificationChange = { value ->
+            container.applicationScope.launch { container.settings.setNotifications(value) }
+        },
+        onLiveActivityFocusChange = { value ->
+            container.applicationScope.launch { container.settings.setLiveActivityFocus(value) }
+        },
+        onLiveActivityAmbientChange = { value ->
+            container.applicationScope.launch { container.settings.setLiveActivityAmbient(value) }
+        },
+        onBack = onBack,
         modifier = modifier,
     )
 }

@@ -4,7 +4,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -15,14 +14,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.tideisle.focus.permissions.AppPermissions
-import ui.feice.mochi.basic.Text
 import ui.feice.mochi.list.MochiListDefaults
 import ui.feice.mochi.list.MochiListRow
 import ui.feice.mochi.list.MochiListSection
+import ui.feice.mochi.list.MochiListSectionHeader
 import ui.feice.mochi.navigation.MochiBackButton
 import ui.feice.mochi.navigation.MochiLazyLargeTitleScaffold
 import ui.feice.mochi.theme.MochiDefaults
-import ui.feice.mochi.theme.MochiTheme
 
 /**
  * 「权限」二级页。
@@ -97,44 +95,45 @@ private fun PermissionList(
     onRequestBattery: () -> Unit,
     onRequestAlarm: () -> Unit,
 ) {
-    MochiListSection(header = "需要的权限") {
-        MochiListRow(
-            title = "使用情况访问",
-            subtitle = "判断你是否切到了别的应用，不要分心要用它",
-            value = if (usageGranted) "已允许" else "未允许",
-            onClick = onRequestUsage,
-            chevron = true,
-        )
-        MochiListRow(
-            title = "通知",
-            subtitle = "专注开始与结束时的提醒",
-            value = if (notifyGranted) "已允许" else "未允许",
-            onClick = onRequestNotify,
-            chevron = true,
-        )
-        MochiListRow(
-            title = "后台运行",
-            subtitle = "把应用移出电池优化，计时在后台才不被掐断",
-            value = if (batteryGranted) "已允许" else "未允许",
-            onClick = onRequestBattery,
-            chevron = true,
-        )
-        MochiListRow(
-            title = "精确闹钟",
-            subtitle = "到点的提醒准点送达",
-            value = if (alarmGranted) "已允许" else "未允许",
-            onClick = onRequestAlarm,
-            chevron = true,
-        )
-    }
-
-    Column(Modifier.padding(horizontal = MochiListDefaults.TextRowPadding)) {
-        Spacer(Modifier.height(MochiDefaults.SectionSpacing))
-        Text(
-            text = "没有这些权限应用照样能用，只是对应的功能会失效",
-            style = MochiTheme.textStyles.footnote,
-            color = MochiTheme.colorScheme.onSurfaceVariant,
+    Column {
+        // 这一行标题自己画：库自带的标题紧贴卡片，读起来像挤在一起。
+        // 上下各留一段间距，标题与第一行之间才断得开。
+        MochiListSectionHeader(
+            text = "需要的权限",
+            modifier = Modifier.padding(horizontal = MochiListDefaults.TextRowPadding),
         )
         Spacer(Modifier.height(MochiDefaults.SectionSpacing))
+        MochiListSection(
+            footer = "没有这些权限应用照样能用，只是对应的功能会失效",
+        ) {
+            MochiListRow(
+                title = "使用情况访问",
+                subtitle = "判断你是否切到了别的应用，不要分心要用它",
+                value = if (usageGranted) "已允许" else "未允许",
+                onClick = onRequestUsage,
+                chevron = true,
+            )
+            MochiListRow(
+                title = "通知",
+                subtitle = "专注开始与结束时的提醒",
+                value = if (notifyGranted) "已允许" else "未允许",
+                onClick = onRequestNotify,
+                chevron = true,
+            )
+            MochiListRow(
+                title = "后台运行",
+                subtitle = "把应用移出电池优化，计时在后台才不被掐断",
+                value = if (batteryGranted) "已允许" else "未允许",
+                onClick = onRequestBattery,
+                chevron = true,
+            )
+            MochiListRow(
+                title = "精确闹钟",
+                subtitle = "到点的提醒准点送达",
+                value = if (alarmGranted) "已允许" else "未允许",
+                onClick = onRequestAlarm,
+                chevron = true,
+            )
+        }
     }
 }

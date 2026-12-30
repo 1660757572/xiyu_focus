@@ -17,6 +17,7 @@ import com.tideisle.core.design.TideisleBarIds
 import ui.feice.mochi.basic.MochiBarButton
 import ui.feice.mochi.navigation.MochiBackButton
 import ui.feice.mochi.basic.MochiHeroIconButton
+import ui.feice.mochi.basic.MochiIconButton
 import ui.feice.mochi.basic.MochiSlider
 import ui.feice.mochi.basic.MochiSwitch
 import ui.feice.mochi.basic.MochiTextField
@@ -41,12 +42,16 @@ private const val REVERB_STEPS: Int = 20
 /**
  * 混音台页面。
  *
- * 一条音景拆成四层，用户可以单独调音量、开关层，再存成预设。
- * 试听用 [onPreview] 触发，实际播放由 ViewModel 交给 AudioMixer。
+ * 组合里每条氛围各占一格：先调这条氛围自己的总音量，再逐层调。
+ * 不同氛围之间互不影响，图书馆压着小雨也可以各调各的。
+ *
+ * 试听用 [onPreview] 触发，实际播放由上层交给 AudioMixer。
  *
  * @param state 页面状态，由 ViewModel 持有。
- * @param onLayerVolume 调整某层音量，参数是层标识与音量。
- * @param onLayerToggle 开关某层，参数是层标识。
+ * @param onAmbienceVolume 调整某条氛围的总音量，参数是氛围标识与音量。
+ * @param onAmbienceRemove 把某条氛围移出组合。
+ * @param onLayerVolume 调整某层音量，参数是氛围标识、层标识与音量。
+ * @param onLayerToggle 开关某层，参数是氛围标识与层标识。
  * @param onEqChange 均衡或混响变化，参数是累计后的完整设置。
  * @param onPresetNameChange 预设名称输入。
  * @param onSavePreset 保存当前混音为预设。
@@ -55,8 +60,10 @@ private const val REVERB_STEPS: Int = 20
 @Composable
 fun MixerScreen(
     state: MixerUiState,
-    onLayerVolume: (String, Float) -> Unit,
-    onLayerToggle: (String) -> Unit,
+    onAmbienceVolume: (String, Float) -> Unit,
+    onAmbienceRemove: (String) -> Unit,
+    onLayerVolume: (String, String, Float) -> Unit,
+    onLayerToggle: (String, String) -> Unit,
     onEqChange: (MixEq) -> Unit,
     onPresetNameChange: (String) -> Unit,
     onSavePreset: () -> Unit,
@@ -68,11 +75,11 @@ fun MixerScreen(
 
     MochiLazyCompactTitleScaffold(
         title = "混音台",
-        subtitle = state.soundscape?.title,
+        subtitle = "${state.ambiences.size} 条氛围同时在响",
         modifier = modifier,
         navigationIcon = { MochiBackButton() },
         actions = {
-            // 从音景库推开过来时，顶栏的混音台图标会连续变形成这里的「试听」。
+            // 从氛围库推开过来时，顶栏的混音台图标会连续变形成这里的「试听」。
             MochiBarButton(
                 text = "试听",
                 onClick = onPreview,
@@ -95,46 +102,26 @@ fun MixerScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = if (state.playing) "正在试听" else "点按试听当前混音",
+                    text = if (state.playing) "正在试听" else "点按试听当前组合",
                     style = MochiTheme.textStyles.footnote,
                     color = MochiTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
 
-        // 四层装在一张卡片里，层与层之间不再套卡片，避免卡片套卡片。
-        item(key = "layers") {
+        // 组合里的氛围装在一张卡片里，氛围与氛围之间不再套卡片。
+        item(key = "ambiences") {
             MochiListCard {
-                state.layers.forEach { layer ->
-                    Column(
-                        modifier = Modifier.padding(
-                            horizontal = MochiListDefaults.RowPadding,
-                            vertical = 12.dp,
-                        ),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = layer.label,
-                                style = MochiTheme.textStyles.body,
-                            )
-                            Spacer(Modifier.weight(1f))
-                            Text(
-                                text = "${(layer.volume * 100).roundToInt()}%",
-                                style = MochiTheme.textStyles.subhead,
-                                color = MochiTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            MochiSwitch(
-                                checked = layer.enabled,
-                                onCheckedChange = { onLayerToggle(layer.layerId.name) },
-                            )
-                        }
-                        MochiSlider(
-                            value = layer.volume,
-                            onValueChange = { onLayerVolume(layer.layerId.name, it) },
-                            valueRange = 0f..1f,
-                        )
-                    }
+                state.ambiences.forEach { ambience ->
+                    AmbienceBlock(
+                        ambience = ambience,
+                        onVolume = { onAmbienceVolume(ambience.id, it) },
+                        onRemove = { onAmbienceRemove(ambience.id) },
+                        onLayerVolume = { layerId, volume ->
+                            onLayerVolume(ambience.id, layerId, volume)
+                        },
+                        onLayerToggle = { layerId -> onLayerToggle(ambience.id, layerId) },
+                    )
                 }
             }
         }
@@ -201,6 +188,78 @@ fun MixerScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * 一条氛围在混音台里的那一格。
+ *
+ * 先是这条氛围自己的总音量，往下才是它内部的层。
+ */
+@Composable
+private fun AmbienceBlock(
+    ambience: MixerAmbienceUi,
+    onVolume: (Float) -> Unit,
+    onRemove: () -> Unit,
+    onLayerVolume: (String, Float) -> Unit,
+    onLayerToggle: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier.padding(
+            horizontal = MochiListDefaults.RowPadding,
+            vertical = 12.dp,
+        ),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(text = ambience.title, style = MochiTheme.textStyles.body)
+                Text(
+                    text = ambience.description,
+                    style = MochiTheme.textStyles.footnote,
+                    color = MochiTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = "${(ambience.volume * 100).roundToInt()}%",
+                style = MochiTheme.textStyles.subhead,
+                color = MochiTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.width(8.dp))
+            MochiIconButton(onClick = onRemove) {
+                MochiLucideIcon(name = "x", contentDescription = "移出组合")
+            }
+        }
+        MochiSlider(
+            value = ambience.volume,
+            onValueChange = onVolume,
+            valueRange = 0f..1f,
+        )
+
+        ambience.layers.forEach { layer ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = layer.label,
+                    style = MochiTheme.textStyles.body,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "${(layer.volume * 100).roundToInt()}%",
+                    style = MochiTheme.textStyles.subhead,
+                    color = MochiTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.width(12.dp))
+                MochiSwitch(
+                    checked = layer.enabled,
+                    onCheckedChange = { onLayerToggle(layer.layerId.name) },
+                )
+            }
+            MochiSlider(
+                value = layer.volume,
+                onValueChange = { onLayerVolume(layer.layerId.name, it) },
+                valueRange = 0f..1f,
+            )
         }
     }
 }

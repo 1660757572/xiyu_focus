@@ -15,7 +15,7 @@ data class IslandLogDefinition(
     val category: String,
 )
 
-/** 成就的四个分类。 */
+/** 成就的三个分类。 */
 object IslandLogCategory {
     /** 累计时长。 */
     const val Milestone: String = "里程碑"
@@ -25,9 +25,6 @@ object IslandLogCategory {
 
     /** 物种与岛屿阶段。 */
     const val Ecology: String = "生态"
-
-    /** 参观与共专注。 */
-    const val Social: String = "社交"
 }
 
 /**
@@ -130,36 +127,6 @@ object IslandLogCatalog {
             description = "候鸟路过这座岛，落脚一会儿。解锁条件：在候鸟期完成 5 次专注",
             category = IslandLogCategory.Ecology,
         ),
-        IslandLogDefinition(
-            key = "first_visit",
-            title = "初次来访",
-            description = "第一次踏上别人的岛。解锁条件：参观好友岛屿",
-            category = IslandLogCategory.Social,
-        ),
-        IslandLogDefinition(
-            key = "five_study_room",
-            title = "五人自习室",
-            description = "五个人一起安静地待着。解锁条件：与 5 人同室完成专注",
-            category = IslandLogCategory.Social,
-        ),
-        IslandLogDefinition(
-            key = "team_seven_days",
-            title = "组队七日",
-            description = "队伍的七天目标达成了。解锁条件：组队挑战达成",
-            category = IslandLogCategory.Social,
-        ),
-        IslandLogDefinition(
-            key = "share_island_letter",
-            title = "分享一封岛信",
-            description = "你已经寄出十封岛信。解锁条件：生成并分享 10 张岛屿卡",
-            category = IslandLogCategory.Social,
-        ),
-        IslandLogDefinition(
-            key = "first_album",
-            title = "一卷相册",
-            description = "第一本年度相册合上了。解锁条件：生成首份年度相册",
-            category = IslandLogCategory.Social,
-        ),
     )
 
     /**
@@ -184,11 +151,6 @@ object IslandLogCatalog {
         "otter_floating" -> "fish"
         "rain_and_island" -> "cloud-rain"
         "migratory_birds" -> "feather"
-        "first_visit" -> "users"
-        "five_study_room" -> "book-open"
-        "team_seven_days" -> "award"
-        "share_island_letter" -> "share-2"
-        "first_album" -> "image"
         else -> "star"
     }
 

@@ -41,7 +41,7 @@ enum class FocusPhase {
  *
  * @property mode 计时模式。
  * @property planSec 目标时长（秒）。正计时为 0，表示不限。
- * @property soundscapeId 使用的音景。
+ * @property soundscapeId 使用的氛围。
  * @property intensity 专注强度档位。
  * @property taskId 绑定的任务，可以为空表示无任务。
  */
@@ -134,6 +134,9 @@ class FocusEngine(
     private var screenOff = false
     private var inCall = false
 
+    /** 这一轮是不是被用户主动放弃了。放弃之后不再写草稿。 */
+    private var abandoned = false
+
     /**
      * 开始一次专注。
      */
@@ -149,6 +152,7 @@ class FocusEngine(
         leaveCount = 0
         leaveSec = 0
         interrupted = false
+        abandoned = false
         _uiState.value = FocusUiState(
             phase = FocusPhase.Running,
             mode = newPlan.mode,
@@ -204,6 +208,10 @@ class FocusEngine(
         val state = _uiState.value
         val completion = state.completion
         val status = if (completion < 0.5f) SessionStatus.Abandoned else SessionStatus.Completed
+        // 用户已经明确结束了这一轮：草稿立刻清掉。
+        // 不清的话，应用在这里崩了或被杀掉之后重开，这一轮会被当成「还在跑」接着走。
+        abandoned = true
+        scope.launch { draftStore.clear() }
         finish(status)
     }
 
@@ -318,11 +326,18 @@ class FocusEngine(
         startedWallClock = draft.startedAtWallClock
         startedElapsed = draft.startedAtElapsedRealtime
         bootCountAtStart = draft.bootCount
-        pausedAccumulatedMs = draft.pausedAccumulatedMs
-        // 恢复后要把已经过去的时间接回基准：
-        // 基准只往前挪「暂停之外已经走过的」那一段，
-        // 否则计时一恢复就从零开始算，倒计时会跳回起点。
-        lastResumeElapsed = nowElapsed() - (elapsedMs - draft.pausedAccumulatedMs).coerceAtLeast(0L)
+        abandoned = false
+        if (draft.bootCount == bootCount()) {
+            // 同一段开机：单调时钟还成立，按草稿里记的恢复点接回去。
+            // 暂停掉的那段时间也算进去，和页面里正在跑的是同一个算法，
+            // 否则重开一次就会凭空少掉一段暂停的时间，倒计时会往前跳。
+            lastResumeElapsed = draft.lastResumeElapsedRealtime
+            pausedAccumulatedMs = draft.pausedAccumulatedMs
+        } else {
+            // 重启过：单调时钟归零，只能用系统时间接着算。
+            lastResumeElapsed = nowElapsed()
+            pausedAccumulatedMs = 0L
+        }
         leaveCount = draft.leaveCount
         leaveSec = draft.leaveSec
         interrupted = false
@@ -330,16 +345,16 @@ class FocusEngine(
         val reached = planSec > 0 && elapsedSec >= planSec
         _uiState.value = FocusUiState(
             phase = if (reached) FocusPhase.Settling else FocusPhase.Running,
-            mode = plan!!.mode,
+            mode = plan.mode,
             planSec = planSec,
             elapsedSec = elapsedSec,
             remainingSec = if (planSec > 0) (planSec - elapsedSec).coerceAtLeast(0) else 0,
             leaveCount = leaveCount,
             leaveSec = leaveSec,
             purity = computePurity(),
-            soundscapeId = plan!!.soundscapeId,
-            intensity = plan!!.intensity,
-            taskId = plan!!.taskId,
+            soundscapeId = plan.soundscapeId,
+            intensity = plan.intensity,
+            taskId = plan.taskId,
             sessionId = sessionId,
             notice = "应用曾被系统关闭，已按实际时长结算",
         )
@@ -418,23 +433,44 @@ class FocusEngine(
     /**
      * 恢复时计算已进行时长。
      *
-     * 单调时钟与系统时间都在时取更保守的一个：用户把系统时间调快时不会多算，
-     * 调慢时也不会少算。重启后单调时钟失效，只能用系统时间。
+     * 同一段开机里用单调时钟：用户把系统时间调快调慢都不影响它。
+     * 重启之后单调时钟归零，只能用系统时间接着算。
      */
     private fun restoreElapsedMs(draft: FocusSessionDraft): Long {
-        val wallElapsed = (nowWallClock() - draft.startedAtWallClock).coerceAtLeast(0L)
         if (draft.bootCount != bootCount()) {
-            return wallElapsed
+            return (nowWallClock() - draft.startedAtWallClock).coerceAtLeast(0L)
         }
-        val monotonicElapsed =
-            (nowElapsed() - draft.startedAtElapsedRealtime - draft.pausedAccumulatedMs).coerceAtLeast(0L)
-        return minOf(wallElapsed, monotonicElapsed)
+        val running = (nowElapsed() - draft.lastResumeElapsedRealtime).coerceAtLeast(0L)
+        return running + draft.pausedAccumulatedMs
+    }
+
+    /**
+     * 立刻按当前时间重算一次时长与纯度。
+     *
+     * 应用在后台时心跳是十秒一格，回到前台时先按准的算一次，
+     * 页面上不会停在离开前的那一秒。
+     */
+    fun refresh() {
+        val state = _uiState.value
+        if (state.phase != FocusPhase.Running && state.phase != FocusPhase.Paused) return
+        val elapsedSec = (computeElapsedMs() / 1000L).toInt()
+        _uiState.value = state.copy(
+            elapsedSec = elapsedSec,
+            remainingSec = if (state.planSec > 0) {
+                (state.planSec - elapsedSec).coerceAtLeast(0)
+            } else {
+                0
+            },
+            purity = computePurity(),
+        )
     }
 
     /** 把当前计时状态写进草稿。 */
     private fun persist() {
         val state = _uiState.value
         if (state.phase == FocusPhase.Idle) return
+        // 主动放弃的会话不再留草稿：重开应用时它已经结束了。
+        if (abandoned) return
         scope.launch {
             draftStore.save(
                 FocusSessionDraft(
@@ -473,6 +509,7 @@ class FocusEngine(
         ticker?.cancel()
         ticker = null
         sessionId = ""
+        abandoned = false
         _uiState.value = FocusUiState()
     }
 

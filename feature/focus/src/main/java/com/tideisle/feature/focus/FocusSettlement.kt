@@ -50,7 +50,7 @@ data class SettlementUiState(
  * 专注结算。
  *
  * 一次专注生成一条会话记录，会话同时写入三处：时长与纯度进统计，
- * 生长值进岛屿，音景快照进回放与推荐。
+ * 生长值进岛屿，氛围快照进回放与推荐。
  */
 class FocusSettler(
     private val focusRepository: FocusRepository,

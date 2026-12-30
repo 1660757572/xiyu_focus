@@ -23,14 +23,18 @@ import ui.feice.mochi.list.MochiListStatusChip
 import ui.feice.mochi.navigation.MochiLazyLargeTitleScaffold
 
 /**
- * 音景库页面。
+ * 氛围库页面。
  *
- * 音景是汐屿的声音皮肤：每条音景对应一种岛屿天气，
+ * 氛围是汐屿的声音皮肤：每条氛围对应一种岛屿天气，
  * 所以列表右侧直接显示天气，用户选之前就知道岛会变成什么样。
+ *
+ * 点一行是把它加进（或移出）当前组合：最多同时 [MAX_ACTIVE_AMBIENCES] 条，
+ * 图书馆压着小雨、鸟鸣配溪流都是这样拼出来的。
  *
  * @param state 页面状态，由 ViewModel 持有。
  * @param onCategoryChange 切换分类。
- * @param onSelect 选中一条音景，岛屿天气随之改变。
+ * @param onToggle 把一条氛围加进或移出当前组合。
+ * @param onPreview 单独试听一条氛围。
  * @param onOpenMixer 打开混音台。
  * @param onDeletePreset 删除一个已保存的预设。
  */
@@ -38,23 +42,21 @@ import ui.feice.mochi.navigation.MochiLazyLargeTitleScaffold
 fun SoundscapeLibraryScreen(
     state: SoundLibraryUiState,
     onCategoryChange: (String) -> Unit,
-    onSelect: (Soundscape) -> Unit,
-    onOpenMixer: (Soundscape) -> Unit,
+    onToggle: (Soundscape) -> Unit,
+    onPreview: (Soundscape) -> Unit,
+    onOpenMixer: () -> Unit,
     onDeletePreset: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     MochiLazyLargeTitleScaffold(
-        title = "音景",
+        title = "氛围",
+        subtitle = "已选 ${state.activeIds.size}/${state.maxActive} 条",
         modifier = modifier,
         navigationIcon = { MochiBackButton() },
         actions = {
-            // 从「专注」页推开过来时，顶栏的音景库图标会原地变成这里的混音台入口。
+            // 从「专注」页推开过来时，顶栏的氛围库图标会原地变成这里的混音台入口。
             MochiBarIconButton(
-                onClick = {
-                    state.selectedId?.let { id ->
-                        SoundscapeCatalog.byId(id)?.let { onOpenMixer(it) }
-                    }
-                },
+                onClick = onOpenMixer,
                 navId = TideisleBarIds.PRIMARY,
                 contentKey = "mixer",
             ) {
@@ -78,7 +80,7 @@ fun SoundscapeLibraryScreen(
         if (state.items.isEmpty()) {
             item(key = "empty") {
                 MochiEmptyState(
-                    title = "这个分类下还没有音景",
+                    title = "这个分类下还没有氛围",
                     message = "换一个分类看看，或者稍后再来。",
                     icon = { MochiLucideIcon("audio-lines", contentDescription = null) },
                 )
@@ -87,14 +89,14 @@ fun SoundscapeLibraryScreen(
             item(key = "soundscapes") {
                 MochiListCard {
                     state.items.forEach { item ->
-                        // 页面只拿到 id，音景对象从目录里换回来，回调仍然是完整的音景。
+                        // 页面只拿到 id，氛围对象从目录里换回来，回调仍然是完整的氛围。
                         val scene = SoundscapeCatalog.byId(item.id)
                         MochiListRow(
                             title = item.title,
                             subtitle = item.description,
                             value = item.weather,
-                            onClick = { if (scene != null) onSelect(scene) },
-                            selected = item.id == state.selectedId,
+                            onClick = { if (scene != null) onToggle(scene) },
+                            checked = item.active,
                             status = {
                                 if (item.recommended) {
                                     MochiListStatusChip(
@@ -119,12 +121,12 @@ fun SoundscapeLibraryScreen(
                                         )
                                     }
                                     MochiIconButton(
-                                        onClick = { if (scene != null) onOpenMixer(scene) },
+                                        onClick = { if (scene != null) onPreview(scene) },
                                         size = MochiButtonDefaults.IconSizeSmall,
                                     ) {
                                         MochiLucideIcon(
-                                            name = "sliders-horizontal",
-                                            contentDescription = "混音",
+                                            name = "play",
+                                            contentDescription = "试听",
                                         )
                                     }
                                 }

@@ -1,7 +1,7 @@
 package com.tideisle.core.audio
 
 /**
- * 音景的四层结构（方案文档 表16）。
+ * 氛围的四层结构（方案文档 表16）。
  *
  * 分层的目的是解决单条素材循环三小时的机械感，同时给用户可操作的创作空间。
  */
@@ -28,7 +28,7 @@ enum class SoundLayerId(val label: String, val defaultVolume: Float) {
 /**
  * 程序化素材的纹理类型。
  *
- * 汐屿的音景素材全部由算法合成：先按录制规范生成足够长的母带，
+ * 汐屿的氛围素材全部由算法合成：先按录制规范生成足够长的母带，
  * 再切成 8 至 30 秒的循环片段，循环点相位对齐、事件不落在边界上。
  * 这样做既满足无缝循环与低底噪的要求，也不必把几十兆的音频打进安装包。
  *
@@ -99,13 +99,13 @@ enum class SyntheticTexture {
 }
 
 /**
- * 一条音景的一个层的构成。
+ * 一条氛围的一个层的构成。
  *
  * @property layerId 层标识。
  * @property texture 该层使用的合成纹理。
- * @property gain 该层在音景内的相对增益。
+ * @property gain 该层在氛围内的相对增益。
  * @property enabled 默认是否开启。旋律层默认关闭。
- * @property variant 同一条音景里不同层的区分标记。
+ * @property variant 同一条氛围里不同层的区分标记。
  *
  * variant 参与合成的随机源与参数：同一层用同一个 variant，素材永远一致；
  * 不同层用不同 variant，两层才不会是同一段录音被叠了两遍。
@@ -119,11 +119,11 @@ data class SoundLayerSpec(
 )
 
 /**
- * 一条音景（方案文档 附录 C 表41）。
+ * 一条氛围（方案文档 附录 C 表41）。
  *
- * 每条音景对应一种岛屿天气，切换时岛屿同步变化——声音不是贴在界面上的皮肤。
+ * 每条氛围对应一种岛屿天气，切换时岛屿同步变化——声音不是贴在界面上的皮肤。
  *
- * @property id 音景标识。
+ * @property id 氛围标识。
  * @property title 名称。
  * @property category 品类：雨 / 水体 / 火 / 风 / 林野 / 室内 / 纯噪 / 特殊。
  * @property description 一句话说明。
@@ -142,7 +142,7 @@ data class Soundscape(
 )
 
 /**
- * 音景目录（附录 C 表41）。
+ * 氛围目录（附录 C 表41）。
  *
  * 首发 8 条覆盖最常见的场景；这里列出方案里的 10 条。
  */
@@ -156,7 +156,7 @@ object SoundscapeCatalog {
         CATEGORY_ALL, "雨", "水体", "火", "风", "林野", "室内", "纯噪", "特殊",
     )
 
-    /** 音景清单。 */
+    /** 氛围清单。 */
     val all: List<Soundscape> = listOf(
         Soundscape(
             id = "S01",
@@ -274,7 +274,7 @@ object SoundscapeCatalog {
         ),
     )
 
-    /** 默认音景。 */
+    /** 默认氛围。 */
     val default: Soundscape = all.first { it.id == "S01" }
 
     /** 按标识查找。 */
@@ -285,7 +285,7 @@ object SoundscapeCatalog {
         if (category == CATEGORY_ALL) all else all.filter { it.category == category }
 
     /**
-     * 音景推荐：用规则排序，不用模型。
+     * 氛围推荐：用规则排序，不用模型。
      *
      * 先按时段与天气过滤，再按用户近 30 天使用频次降权，最后按岛屿阶段加权。
      */

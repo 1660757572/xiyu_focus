@@ -21,9 +21,6 @@ enum class FocusMode(
 
     /** 任务型：按任务预估番茄数推进。 */
     Task("任务型", 1.00),
-
-    /** 共专注：与房间同步开始与结束。 */
-    Together("共专注", 1.05),
     ;
 
     companion object {
@@ -86,7 +83,7 @@ enum class FocusIntensity(val label: String) {
 /**
  * 一次专注会话（表27 的 focus_session）。
  *
- * 会话表只追加不修改：时长与纯度进统计，生长值进岛屿，音景快照进回放与推荐。
+ * 会话表只追加不修改：时长与纯度进统计，生长值进岛屿，氛围快照进回放与推荐。
  *
  * @property id 会话标识。
  * @property taskId 绑定的任务，可以为空表示无任务。
@@ -97,7 +94,7 @@ enum class FocusIntensity(val label: String) {
  * @property status 结果状态。
  * @property startedAt 开始时间，UTC 毫秒。
  * @property endedAt 结束时间，UTC 毫秒。
- * @property soundscapeId 使用的音景标识。
+ * @property soundscapeId 使用的氛围标识。
  * @property deviceId 设备标识，用于反作弊与多端合并。
  * @property leaveCount 离场次数。
  * @property leaveSec 离场累计时长（秒）。

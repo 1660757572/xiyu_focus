@@ -2,6 +2,9 @@
 # 用法：& 'D:\Code\xiyu_focus\pack.ps1'
 $ErrorActionPreference = 'Stop'
 
+# 版本号跟着 app/build.gradle.kts 走，产物文件名也用它。
+$Version = '0.0.2'
+
 $root = 'D:\Code\xiyu_focus'
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
@@ -10,8 +13,8 @@ New-Item -ItemType Directory -Force -Path $dist | Out-Null
 $release = Join-Path $root 'app\build\outputs\apk\release\app-release.apk'
 $debug = Join-Path $root 'app\build\outputs\apk\debug\app-debug.apk'
 
-Copy-Item $release (Join-Path $dist 'Tideisle-0.0.1-release.apk') -Force
-Copy-Item $debug (Join-Path $dist 'Tideisle-0.0.1-debug.apk') -Force
+Copy-Item $release (Join-Path $dist "Tideisle-$Version-release.apk") -Force
+Copy-Item $debug (Join-Path $dist "Tideisle-$Version-debug.apk") -Force
 
 # 2. 打源码包：只收源码与构建脚本，不收构建产物、依赖解包和截图
 $stage = Join-Path $dist '_src'
@@ -21,7 +24,7 @@ New-Item -ItemType Directory -Force -Path $stage | Out-Null
 $items = @(
     'app', 'core', 'feature',
     'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties', 'local.properties',
-    'gradle', 'gradlew', 'gradlew.bat', 'README.md', 'pack.ps1'
+    'gradle', 'gradlew', 'gradlew.bat', 'README.md', 'BUILD.md', 'LICENSE', 'pack.ps1', 'publish-release.ps1'
 )
 foreach ($item in $items) {
     $src = Join-Path $root $item
@@ -39,7 +42,7 @@ if (Test-Path $local) {
     Remove-Item $local -Force
 }
 
-$zip = Join-Path $dist 'Tideisle-0.0.1-source.zip'
+$zip = Join-Path $dist "Tideisle-$Version-source.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory(

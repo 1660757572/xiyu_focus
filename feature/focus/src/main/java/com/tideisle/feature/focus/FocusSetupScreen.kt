@@ -36,11 +36,11 @@ import ui.feice.mochi.theme.MochiTheme
  *
  * @property mode 计时模式。
  * @property planSec 目标时长（秒）。滚轮选中第 i 档时，这里的值是第 i 档的分钟数乘 60。
- * @property soundscapeId 选中的音景。
+ * @property soundscapeId 选中的氛围。
  * @property intensity 专注强度。
  * @property taskId 绑定的任务，可以为空表示无任务。
  * @property tasks 可选的任务。
- * @property soundscapes 可选的音景。
+ * @property soundscapes 可选的氛围。
  * @property distractionGuardEnabled 「不要分心」是否开启。默认关，由上层落盘后回传。
  */
 data class FocusSetupUiState(
@@ -57,8 +57,8 @@ data class FocusSetupUiState(
 /**
  * 专注设置页。
  *
- * 开始专注的路径要求三步内完成：选模式、选音景、按开始。
- * 上次使用的模式、时长与音景由调用方作为默认值保留。
+ * 开始专注的路径要求三步内完成：选模式、选氛围、按开始。
+ * 上次使用的模式、时长与氛围由调用方作为默认值保留。
  *
  * @param onDurationChange 目标时长变了。参数是秒，滚轮档位与秒数的换算是分钟乘 60。
  * @param onDistractionGuardChange 「不要分心」开关变了。参数是新的开关状态。
@@ -83,14 +83,14 @@ fun FocusSetupScreen(
         subtitle = "选好这次的节奏",
         modifier = modifier,
         actions = {
-            // 顶栏的主要动作：打开音景库。推开音景库后，
+            // 顶栏的主要动作：打开氛围库。推开氛围库后，
             // 同一 navId 的圆形按钮会原地变成混音台入口。
             MochiBarIconButton(
                 onClick = onOpenSoundscapeLibrary,
                 navId = TideisleBarIds.PRIMARY,
                 contentKey = "soundscape-library",
             ) {
-                MochiLucideIcon(name = "library", contentDescription = "音景库")
+                MochiLucideIcon(name = "library", contentDescription = "氛围库")
             }
         },
     ) {
@@ -107,7 +107,6 @@ fun FocusSetupScreen(
                         FocusMode.Forward.label,
                         FocusMode.Deep.label,
                         FocusMode.Task.label,
-                        FocusMode.Together.label,
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -133,9 +132,9 @@ fun FocusSetupScreen(
 
         item {
             val scene = state.soundscapes.firstOrNull { it.id == state.soundscapeId }
-            MochiListSection(header = "音景") {
+            MochiListSection(header = "氛围") {
                 MochiListRow(
-                    title = scene?.title ?: "选择音景",
+                    title = scene?.title ?: "选择氛围",
                     subtitle = scene?.description,
                     value = scene?.weather,
                     onClick = onOpenSoundscapeLibrary,
@@ -144,7 +143,7 @@ fun FocusSetupScreen(
                             onClick = onOpenSoundscapeLibrary,
                             style = MochiButtonStyle.Tonal,
                         ) {
-                            MochiLucideIcon("audio-waveform", contentDescription = "更换音景")
+                            MochiLucideIcon("audio-waveform", contentDescription = "更换氛围")
                         }
                     },
                 )

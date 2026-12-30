@@ -59,9 +59,9 @@ data class SoundPreset(
 )
 
 /**
- * 一条音景的层配置。
+ * 一条氛围的层配置。
  *
- * @property soundscapeId 音景标识。
+ * @property soundscapeId 氛围标识。
  * @property layerId 层标识：bed / texture / event / melody。
  * @property volume 该层的音量，0f 到 1f。
  * @property enabled 该层是否参与播放。

@@ -11,7 +11,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
- * 程序化音景素材合成。
+ * 程序化氛围素材合成。
  *
  * 素材不打包二进制：运行时按纹理合成一段 12 秒的循环片段写进缓存目录，
  * 由 Media3 循环播放。
@@ -34,7 +34,7 @@ internal object SyntheticAudio {
      *
      * @param texture 纹理类型。
      * @param seed 随机种子。同一个种子永远得到同一段素材，避免每次启动音色变化。
-     * @param variant 同一条音景里不同层的区分标记，参与参数与随机源。
+     * @param variant 同一条氛围里不同层的区分标记，参与参数与随机源。
      */
     fun render(texture: SyntheticTexture, seed: Int, variant: Int = 0): ShortArray {
         val n = SAMPLE_RATE * LOOP_SECONDS

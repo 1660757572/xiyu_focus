@@ -4,21 +4,20 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build
 import androidx.core.content.ContextCompat
 import com.tideisle.feature.focus.FocusEngine
-import com.tideisle.feature.focus.FocusPhase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 /**
  * 专注期间的运行时接线。
  *
  * 把三个外部信号接进计时状态机：应用前后台、屏幕熄灭、音频焦点被抢。
- * 同时管住前台服务：会话开始时拉起，会话结束就放下。
+ *
+ * 前台服务（实时活动）由应用容器管：它在计时与氛围两条线上都看着，
+ * 哪条都没有可展示的内容时才放下。
  *
  * @param context 应用上下文。
  * @param engine 计时状态机。
@@ -46,9 +45,6 @@ class FocusRuntime(
     /** 挂起中的离场判断，切换前后台时取消旧的。 */
     private var pendingForegroundJob: Job? = null
 
-    /** 前台服务是否已经拉起。 */
-    private var serviceRunning = false
-
     init {
         // 熄屏广播：Android 8 之后只能在运行时注册。
         ContextCompat.registerReceiver(
@@ -57,14 +53,6 @@ class FocusRuntime(
             IntentFilter(Intent.ACTION_SCREEN_OFF),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
-
-        // 前台服务跟随会话：有会话在跑就保活，没有就放下。
-        scope.launch {
-            engine.uiState.collect { state ->
-                val active = state.phase == FocusPhase.Running || state.phase == FocusPhase.Paused
-                if (active) startService() else stopService()
-            }
-        }
     }
 
     /**
@@ -75,6 +63,9 @@ class FocusRuntime(
      */
     fun onForeground() {
         engine.setForeground(true)
+        // 回到前台先按准的算一次：后台心跳十秒一格，
+        // 不先刷新的话页面会停在离开前的那一秒。
+        engine.refresh()
         pendingForegroundJob?.cancel()
         pendingForegroundJob = scope.launch {
             delay(FOREGROUND_SETTLE_DELAY_MS)
@@ -95,28 +86,6 @@ class FocusRuntime(
      */
     fun onInterrupted() {
         engine.onCallStarted()
-    }
-
-    /** 拉起前台服务。 */
-    private fun startService() {
-        if (serviceRunning) return
-        serviceRunning = true
-        val intent = Intent(context, FocusService::class.java)
-        runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                // Android 8 之后前台服务要用专用接口，普通 startService 会被拦。
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
-            }
-        }
-    }
-
-    /** 放下前台服务。 */
-    private fun stopService() {
-        if (!serviceRunning) return
-        serviceRunning = false
-        runCatching { context.stopService(Intent(context, FocusService::class.java)) }
     }
 
     companion object {

@@ -21,12 +21,14 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 /**
- * 音景库与混音台的状态持有者。
+ * 氛围库与混音台的状态持有者。
  *
  * 页面本身是纯函数：状态进、回调出。所有副作用（播放、存预设）都收在这里，
  * app 模块只要构造它并把两个 StateFlow 接到界面上即可。
  *
- * @param soundscapes 可选的音景目录，不传时用内置目录。
+ * 组合里最多 [MAX_ACTIVE_AMBIENCES] 条氛围，每条各带自己的音量与层。
+ *
+ * @param soundscapes 可选的氛围目录，不传时用内置目录。
  * @param presets 用户预设的来源，通常接仓库的 Flow。
  * @param onSavePreset 保存一个预设，由 app 层接仓库。
  * @param onDeletePreset 删除一个预设，由 app 层接仓库。
@@ -51,13 +53,16 @@ class SoundscapeViewModel(
     val mixerState: StateFlow<MixerUiState> = _mixerState.asStateFlow()
 
     /**
-     * 当前选中的音景。
+     * 当前选中的氛围。
      *
      * 岛屿天气跟着它变：app 层订阅这个 StateFlow，取 [Soundscape.weather] 即可，
-     * 音景模块不需要知道岛屿是怎么画的。
+     * 氛围模块不需要知道岛屿是怎么画的。
      */
     private val _selectedSoundscape = MutableStateFlow<Soundscape?>(null)
     val selectedSoundscape: StateFlow<Soundscape?> = _selectedSoundscape.asStateFlow()
+
+    /** 当前组合里的氛围标识，顺序即混音的顺序。 */
+    private val active = mutableListOf<String>()
 
     /** 拖动滑块时的待推送音量，等节流窗口到了再交给播放引擎。 */
     private val pendingVolumes = mutableMapOf<String, Float>()
@@ -82,21 +87,42 @@ class SoundscapeViewModel(
     }
 
     /**
-     * 选中一条音景。
+     * 把一条氛围加进组合，或从组合里移出。
      *
-     * 选中会重置混音台到这条音景的默认层参数，
-     * 因为换音景就等于换一套素材，之前的音量没有意义。
+     * 组合最多 [MAX_ACTIVE_AMBIENCES] 条；只剩一条时不再往外拿，
+     * 否则组合会空掉。
      */
-    fun selectSoundscape(soundscape: Soundscape) {
-        _selectedSoundscape.value = soundscape
-        _uiState.value = _uiState.value.copy(selectedId = soundscape.id)
-        prepareMixer(soundscape)
+    fun toggleSoundscape(soundscape: Soundscape) {
+        if (active.contains(soundscape.id)) {
+            if (active.size == 1) return
+            active.remove(soundscape.id)
+        } else {
+            if (active.size >= MAX_ACTIVE_AMBIENCES) return
+            active.add(soundscape.id)
+        }
+        _selectedSoundscape.value = active.firstOrNull()?.let { id -> catalog.firstOrNull { it.id == id } }
+        _uiState.value = _uiState.value.copy(
+            selectedId = active.firstOrNull() ?: "",
+            activeIds = active.toList(),
+        )
+        rebuildMixer()
+        refreshLibrary()
     }
 
-    /** 打开混音台，顺带把预设名字清空，避免上一条音景的名字被误用。 */
+    /** 打开混音台，顺带把预设名字清空，避免上一条氛围的名字被误用。 */
     fun openMixer(soundscape: Soundscape) {
-        selectSoundscape(soundscape)
+        toggleSoundscape(soundscape)
         _mixerState.value = _mixerState.value.copy(presetName = "")
+    }
+
+    /** 调整某条氛围自己的总音量。 */
+    fun setAmbienceVolume(soundscapeId: String, volume: Float) {
+        val clamped = volume.coerceIn(0f, 1f)
+        _mixerState.value = _mixerState.value.copy(
+            ambiences = _mixerState.value.ambiences.map { ambience ->
+                if (ambience.id == soundscapeId) ambience.copy(volume = clamped) else ambience
+            },
+        )
     }
 
     /**
@@ -105,21 +131,41 @@ class SoundscapeViewModel(
      * 界面上的数值立刻更新，交给播放引擎的动作按固定间隔合并一次，
      * 避免拖动时每帧都去碰播放器。
      */
-    fun setLayerVolume(layerId: String, volume: Float) {
+    fun setLayerVolume(soundscapeId: String, layerId: String, volume: Float) {
         val clamped = volume.coerceIn(0f, 1f)
         _mixerState.value = _mixerState.value.copy(
-            layers = _mixerState.value.layers.map { layer ->
-                if (layer.layerId.name == layerId) layer.copy(volume = clamped) else layer
+            ambiences = _mixerState.value.ambiences.map { ambience ->
+                if (ambience.id != soundscapeId) {
+                    ambience
+                } else {
+                    ambience.copy(
+                        layers = ambience.layers.map { layer ->
+                            if (layer.layerId.name == layerId) layer.copy(volume = clamped) else layer
+                        },
+                    )
+                }
             },
         )
-        pushVolumeThrottled(layerId, clamped)
+        pushVolumeThrottled(soundscapeId, layerId, clamped)
     }
 
     /** 开关某层。层是否参与播放会改变，需要重新下发一份混音。 */
-    fun toggleLayer(layerId: String) {
+    fun toggleLayer(soundscapeId: String, layerId: String) {
         _mixerState.value = _mixerState.value.copy(
-            layers = _mixerState.value.layers.map { layer ->
-                if (layer.layerId.name == layerId) layer.copy(enabled = !layer.enabled) else layer
+            ambiences = _mixerState.value.ambiences.map { ambience ->
+                if (ambience.id != soundscapeId) {
+                    ambience
+                } else {
+                    ambience.copy(
+                        layers = ambience.layers.map { layer ->
+                            if (layer.layerId.name == layerId) {
+                                layer.copy(enabled = !layer.enabled)
+                            } else {
+                                layer
+                            }
+                        },
+                    )
+                }
             },
         )
         applyMix(playing = _mixerState.value.playing)
@@ -143,23 +189,25 @@ class SoundscapeViewModel(
     /**
      * 保存当前混音为预设。
      *
-     * 名字留空就用音景名，省得用户还要给每一条音景起一次名。
+     * 名字留空就用第一条氛围的名字，省得用户还要给每一组起一次名。
      */
     fun savePreset() {
         val state = _mixerState.value
-        val scene = state.soundscape ?: return
+        val first = state.ambiences.firstOrNull() ?: return
         if (state.savedPresets.size >= state.freePresetQuota) return
         val preset = SoundPreset(
             id = "preset-${UUID.randomUUID()}",
             userId = userId,
-            name = state.presetName.trim().ifEmpty { scene.title },
-            layers = state.layers.map { layer ->
-                SoundLayerConfig(
-                    soundscapeId = scene.id,
-                    layerId = layer.layerId.name,
-                    volume = layer.volume,
-                    enabled = layer.enabled,
-                )
+            name = state.presetName.trim().ifEmpty { first.title },
+            layers = state.ambiences.flatMap { ambience ->
+                ambience.layers.map { layer ->
+                    SoundLayerConfig(
+                        soundscapeId = ambience.id,
+                        layerId = layer.layerId.name,
+                        volume = layer.volume,
+                        enabled = layer.enabled,
+                    )
+                }
             },
             eq = state.eq,
             shared = false,
@@ -178,7 +226,7 @@ class SoundscapeViewModel(
     /** 开始或停止试听。 */
     fun togglePreview() {
         val state = _mixerState.value
-        if (state.soundscape == null) return
+        if (state.ambiences.isEmpty()) return
         val next = !state.playing
         _mixerState.value = state.copy(playing = next)
         applyMix(playing = next)
@@ -215,57 +263,66 @@ class SoundscapeViewModel(
                     offline = scene.offline,
                     unlocked = scene.offline,
                     recommended = scene.id in recommended,
+                    active = scene.id in active,
                 )
             },
         )
     }
 
-    /** 把音景的层结构展开成四层可编辑的混音参数。 */
-    private fun prepareMixer(soundscape: Soundscape) {
-        val layers = soundscape.layers.map { spec ->
-            val layerId = spec.layerId
-            MixerLayerUi(
-                layerId = layerId,
-                label = layerId.label,
-                // 音景里的增益是在层默认音量之上的相对值，两个相乘才是实际听感。
-                volume = (layerId.defaultVolume * spec.gain).coerceIn(0f, 1f),
-                enabled = spec.enabled,
-                defaultVolume = layerId.defaultVolume,
+    /** 按组合重建混音台的每一格。 */
+    private fun rebuildMixer() {
+        val ambiences = active.mapNotNull { id ->
+            val scene = catalog.firstOrNull { it.id == id } ?: return@mapNotNull null
+            MixerAmbienceUi(
+                id = scene.id,
+                title = scene.title,
+                description = scene.description,
+                volume = 1f,
+                layers = scene.layers.map { spec ->
+                    val layerId = spec.layerId
+                    MixerLayerUi(
+                        soundscapeId = scene.id,
+                        layerId = layerId,
+                        label = layerId.label,
+                        // 氛围里的增益是在层默认音量之上的相对值，两个相乘才是实际听感。
+                        volume = (layerId.defaultVolume * spec.gain).coerceIn(0f, 1f),
+                        enabled = spec.enabled,
+                        defaultVolume = layerId.defaultVolume,
+                    )
+                },
             )
         }
-        _mixerState.value = _mixerState.value.copy(
-            soundscape = soundscape,
-            layers = layers,
-        )
+        _mixerState.value = _mixerState.value.copy(ambiences = ambiences)
     }
 
-    /** 把当前四层下发成一份混音。 */
+    /** 把当前组合下发成一份混音。 */
     private fun applyMix(playing: Boolean) {
         val mixer = audioMixer ?: return
         val state = _mixerState.value
-        val scene = state.soundscape ?: return
-        val layers = state.layers.map { layer ->
-            MixLayer(
-                soundscapeId = scene.id,
-                layerId = layer.layerId,
-                volume = layer.volume,
-                enabled = layer.enabled,
-            )
+        val layers = state.ambiences.flatMap { ambience ->
+            ambience.layers.map { layer ->
+                MixLayer(
+                    soundscapeId = ambience.id,
+                    layerId = layer.layerId,
+                    volume = layer.volume,
+                    enabled = layer.enabled,
+                )
+            }
         }
         mixer.apply(
             MixState(
                 layers = layers,
                 masterVolume = 1f,
                 playing = playing,
+                ambienceVolumes = state.ambiences.associate { it.id to it.volume },
             ),
         )
     }
 
     /** 合并拖动产生的音量变化，按固定间隔推给播放引擎。 */
-    private fun pushVolumeThrottled(layerId: String, volume: Float) {
+    private fun pushVolumeThrottled(soundscapeId: String, layerId: String, volume: Float) {
         val mixer = audioMixer ?: return
-        val scene = _mixerState.value.soundscape ?: return
-        pendingVolumes["${scene.id}:$layerId"] = volume
+        pendingVolumes["$soundscapeId:$layerId"] = volume
         if (volumePushJob?.isActive == true) return
         volumePushJob = viewModelScope.launch {
             while (pendingVolumes.isNotEmpty()) {

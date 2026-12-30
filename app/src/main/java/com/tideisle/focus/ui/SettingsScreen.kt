@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.tideisle.core.data.model.FocusIntensity
 import com.tideisle.core.data.settings.NotificationSettings
 import com.tideisle.core.design.TideisleAppearance
@@ -30,14 +29,12 @@ import ui.feice.mochi.theme.MochiDefaults
  * @property notifications 各类通知的开关。
  * @property defaultDurationMin 默认时长（分钟）。
  * @property defaultIntensity 默认强度档位。
- * @property audioOnLaunch 进入应用就播放音景。
- * @property audioDuringFocus 专注过程中播放音景。
+ * @property audioOnLaunch 进入应用就播放氛围。
+ * @property audioDuringFocus 专注过程中播放氛围。
  * @property distractionGuard 「不要分心」是否开启。
  * @property distractionGraceSec 「不要分心」的宽限期（秒）。
  * @property distractionMaxLeaves 允许的离开次数。
  * @property whitelistCount 白名单里的应用数量。
- * @property fontScale 字号档位，0 小、1 中、2 大。
- * @property socialEnabled 社交功能开关。
  */
 data class SettingsUiState(
     val appearance: TideisleAppearance = TideisleAppearance.Default,
@@ -45,7 +42,6 @@ data class SettingsUiState(
         start = true,
         breakEnd = true,
         report = true,
-        visit = false,
         streak = false,
     ),
     val defaultDurationMin: Int = 25,
@@ -56,25 +52,24 @@ data class SettingsUiState(
     val distractionGraceSec: Int = 45,
     val distractionMaxLeaves: Int = 4,
     val whitelistCount: Int = 0,
-    val fontScale: Int = 1,
-    val socialEnabled: Boolean = true,
 )
 
 /**
  * 「我的」页。
  *
- * 外观与权限收进二级页，这一页只留入口。
- * 账号相关的设置暂时拿掉，社交只留一个总开关。
+ * 外观、无障碍、通知、权限与关于都收进二级页，这一页只留入口；
+ * 真正要反复调的专注默认值、氛围开关与「不要分心」留在一级页。
  *
  * 每一段都是一张卡片，但每张卡片各自是一个函数，
  * 单屏里不会堆出一长串等重的卡片。
  *
  * @param state 页面状态。
  * @param onOpenAppearance 打开外观页。
+ * @param onOpenAccessibility 打开无障碍页。
+ * @param onOpenNotifications 打开通知与实时活动页。
  * @param onOpenPermissions 打开权限页。
+ * @param onOpenAbout 打开关于页。
  * @param onOpenWhitelist 打开白名单页。
- * @param onAppearanceChange 改了一项外观设置。
- * @param onNotificationChange 通知开关变了。
  * @param onDefaultDurationChange 默认时长变了，单位分钟。
  * @param onDefaultIntensityChange 默认强度变了。
  * @param onAudioOnLaunchChange 进入应用即播放的开关变了。
@@ -82,18 +77,17 @@ data class SettingsUiState(
  * @param onDistractionGuardChange 「不要分心」的开关变了。
  * @param onDistractionGraceChange 宽限期变了，单位秒。
  * @param onDistractionMaxLeavesChange 允许的离开次数变了。
- * @param onFontScaleChange 字号档位变了。
- * @param onSocialEnabledChange 社交开关变了。
  * @param modifier 作用在整页上。
  */
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
     onOpenAppearance: () -> Unit,
+    onOpenAccessibility: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onOpenPermissions: () -> Unit,
+    onOpenAbout: () -> Unit,
     onOpenWhitelist: () -> Unit,
-    onAppearanceChange: (TideisleAppearance) -> Unit,
-    onNotificationChange: (NotificationSettings) -> Unit,
     onDefaultDurationChange: (Int) -> Unit,
     onDefaultIntensityChange: (FocusIntensity) -> Unit,
     onAudioOnLaunchChange: (Boolean) -> Unit,
@@ -101,26 +95,20 @@ fun SettingsScreen(
     onDistractionGuardChange: (Boolean) -> Unit,
     onDistractionGraceChange: (Int) -> Unit,
     onDistractionMaxLeavesChange: (Int) -> Unit,
-    onFontScaleChange: (Int) -> Unit,
-    onSocialEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     MochiLazyLargeTitleScaffold(
         title = "我的",
-        subtitle = "汐屿 Tideisle",
         modifier = modifier,
     ) {
         item(key = "settings-entry") {
             SettingsEntrySection(
                 appearanceName = state.appearance.theme.displayName,
                 onOpenAppearance = onOpenAppearance,
+                onOpenAccessibility = onOpenAccessibility,
+                onOpenNotifications = onOpenNotifications,
                 onOpenPermissions = onOpenPermissions,
-            )
-        }
-        item(key = "settings-notification") {
-            SettingsNotificationSection(
-                state = state.notifications,
-                onChange = onNotificationChange,
+                onOpenAbout = onOpenAbout,
             )
         }
         item(key = "settings-focus") {
@@ -153,40 +141,41 @@ fun SettingsScreen(
                 onOpenWhitelist = onOpenWhitelist,
             )
         }
-        item(key = "settings-accessibility") {
-            SettingsAccessibilitySection(
-                fontScale = state.fontScale,
-                highContrast = state.appearance.highContrast,
-                onFontScaleChange = onFontScaleChange,
-                onHighContrastChange = { onAppearanceChange(state.appearance.copy(highContrast = it)) },
-            )
-        }
-        item(key = "settings-social") {
-            SettingsSocialSection(
-                enabled = state.socialEnabled,
-                onChange = onSocialEnabledChange,
-            )
-        }
     }
 }
 
 /**
- * 外观与权限的入口。
+ * 二级页的入口。
  *
- * 这两件事都要进二级页才放得下，放在一级页会把整页撑成一串目录。
+ * 这几件事都要进二级页才放得下，放在一级页会把整页撑成一串目录。
  */
 @Composable
 private fun SettingsEntrySection(
     appearanceName: String,
     onOpenAppearance: () -> Unit,
+    onOpenAccessibility: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onOpenPermissions: () -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     MochiListSection {
         MochiListRow(
             title = "外观",
-            subtitle = "配色、玻璃、顶栏样式与深浅色",
+            subtitle = "配色、玻璃、顶栏样式与标签栏",
             value = appearanceName,
             onClick = onOpenAppearance,
+            chevron = true,
+        )
+        MochiListRow(
+            title = "无障碍",
+            subtitle = "字号与高对比度",
+            onClick = onOpenAccessibility,
+            chevron = true,
+        )
+        MochiListRow(
+            title = "通知与实时活动",
+            subtitle = "提醒、锁屏计时与通知栏控制",
+            onClick = onOpenNotifications,
             chevron = true,
         )
         MochiListRow(
@@ -195,68 +184,19 @@ private fun SettingsEntrySection(
             onClick = onOpenPermissions,
             chevron = true,
         )
-    }
-}
-
-/** 通知开关。 */
-@Composable
-private fun SettingsNotificationSection(
-    state: NotificationSettings,
-    onChange: (NotificationSettings) -> Unit,
-) {
-    MochiListSection(header = "通知", footer = "专注期间不推送任何通知") {
         MochiListRow(
-            title = "开始提醒",
-            trailing = {
-                MochiSwitch(
-                    checked = state.start,
-                    onCheckedChange = { onChange(state.copy(start = it)) },
-                )
-            },
-        )
-        MochiListRow(
-            title = "休息结束",
-            trailing = {
-                MochiSwitch(
-                    checked = state.breakEnd,
-                    onCheckedChange = { onChange(state.copy(breakEnd = it)) },
-                )
-            },
-        )
-        MochiListRow(
-            title = "周报",
-            trailing = {
-                MochiSwitch(
-                    checked = state.report,
-                    onCheckedChange = { onChange(state.copy(report = it)) },
-                )
-            },
-        )
-        MochiListRow(
-            title = "好友参观",
-            trailing = {
-                MochiSwitch(
-                    checked = state.visit,
-                    onCheckedChange = { onChange(state.copy(visit = it)) },
-                )
-            },
-        )
-        MochiListRow(
-            title = "连续天数将断",
-            trailing = {
-                MochiSwitch(
-                    checked = state.streak,
-                    onCheckedChange = { onChange(state.copy(streak = it)) },
-                )
-            },
+            title = "关于",
+            subtitle = "版本、隐私与开源许可",
+            onClick = onOpenAbout,
+            chevron = true,
         )
     }
 }
 
 /**
- * 音景播放。
+ * 氛围播放。
  *
- * 之前音景一进应用就自己响起来，用户找不到关掉的地方。
+ * 之前氛围一进应用就自己响起来，用户找不到关掉的地方。
  * 现在有两个开关：一个管进应用时，一个管专注时，都摆在明面上。
  */
 @Composable
@@ -266,7 +206,7 @@ private fun SettingsAudioSection(
     onLaunchChange: (Boolean) -> Unit,
     onDuringFocusChange: (Boolean) -> Unit,
 ) {
-    MochiListSection(header = "音景", footer = "两个开关都关掉时，应用不会发出任何声音") {
+    MochiListSection(header = "氛围", footer = "两个开关都关掉时，应用不会发出任何声音") {
         MochiListRow(
             title = "进入应用即播放",
             subtitle = "打开后一进来就响起来",
@@ -279,7 +219,7 @@ private fun SettingsAudioSection(
         )
         MochiListRow(
             title = "专注时播放",
-            subtitle = "专注计时期间播放选中的音景",
+            subtitle = "专注计时期间播放选中的氛围",
             trailing = {
                 MochiSwitch(
                     checked = duringFocus,
@@ -356,63 +296,6 @@ private fun SettingsDistractionSection(
             },
             onClick = onOpenWhitelist,
             chevron = true,
-        )
-    }
-}
-
-/**
- * 无障碍。
- *
- * 字号与高对比度都要真的生效：字号改的是文字缩放，
- * 高对比度改的是配色本身，不是只换一个开关。
- */
-@Composable
-private fun SettingsAccessibilitySection(
-    fontScale: Int,
-    highContrast: Boolean,
-    onFontScaleChange: (Int) -> Unit,
-    onHighContrastChange: (Boolean) -> Unit,
-) {
-    MochiListSection(header = "无障碍") {
-        MochiListRow(
-            title = "字号",
-            titleTrailing = {
-                MochiSegmentedControl(
-                    selectedIndex = fontScale,
-                    onSelect = onFontScaleChange,
-                    items = persistentListOf("小", "中", "大"),
-                )
-            },
-        )
-        MochiListRow(
-            title = "高对比度",
-            subtitle = "同时用形状与图标区分状态，不只靠颜色",
-            trailing = {
-                MochiSwitch(
-                    checked = highContrast,
-                    onCheckedChange = onHighContrastChange,
-                )
-            },
-        )
-    }
-}
-
-/** 社交开关。 */
-@Composable
-private fun SettingsSocialSection(
-    enabled: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    MochiListSection(header = "社交") {
-        MochiListRow(
-            title = "允许社交功能",
-            subtitle = "自习室、岛屿参观与组队挑战都可以单独关闭",
-            trailing = {
-                MochiSwitch(
-                    checked = enabled,
-                    onCheckedChange = onChange,
-                )
-            },
         )
     }
 }

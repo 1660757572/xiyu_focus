@@ -8,7 +8,7 @@ import kotlin.math.sin
 /**
  * 一次合成用到的参数。
  *
- * 同一条音景的不同层必须听起来不一样，所以参数不写死：
+ * 同一条氛围的不同层必须听起来不一样，所以参数不写死：
  * 从 seed 与 variant 派生出抖动，频带中心、事件密度、载波频率都会跟着变。
  */
 internal class RenderParams(seed: Int, variant: Int) {
@@ -45,7 +45,7 @@ internal class RenderParams(seed: Int, variant: Int) {
 }
 
 /**
- * 音景纹理的合成配方。
+ * 氛围纹理的合成配方。
  *
  * 每种纹理都是三样东西的组合：
  * 底噪决定"是什么"（频谱形状），调制决定"怎么变化"（包络），
@@ -156,7 +156,7 @@ internal object Textures {
     /**
      * 细雨的事件层：稀疏的雨滴加一层很薄的雨帘。
      *
-     * 和雨幕层分成两段素材，是为了让同一条音景的层与层之间听得出来差别。
+     * 和雨幕层分成两段素材，是为了让同一条氛围的层与层之间听得出来差别。
      */
     private fun rainDrizzle(params: RenderParams, n: Int): FloatArray {
         val out = FloatArray(n)

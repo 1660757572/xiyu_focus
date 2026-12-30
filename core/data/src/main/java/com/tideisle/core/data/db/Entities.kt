@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 /**
  * 一次专注会话（表27 的 focus_session）。
  *
- * 只追加不修改：一次专注生成一条会话记录，时长与纯度进统计，生长值进岛屿，音景快照进回放与推荐。
+ * 只追加不修改：一次专注生成一条会话记录，时长与纯度进统计，生长值进岛屿，氛围快照进回放与推荐。
  */
 @Entity(
     tableName = "focus_session",

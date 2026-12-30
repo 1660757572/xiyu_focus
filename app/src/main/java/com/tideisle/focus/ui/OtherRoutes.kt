@@ -16,8 +16,7 @@ import com.tideisle.core.data.model.SoundPreset
 import com.tideisle.core.data.model.TaskPriority
 import com.tideisle.core.data.model.TaskStatus
 import com.tideisle.core.data.util.TideisleClock
-import com.tideisle.feature.social.SocialScreen
-import com.tideisle.feature.social.SocialUiState
+import com.tideisle.feature.sound.MixerAmbienceUi
 import com.tideisle.feature.sound.MixerLayerUi
 import com.tideisle.feature.sound.MixerScreen
 import com.tideisle.feature.sound.MixerUiState
@@ -194,45 +193,23 @@ fun IslandLogRoute(
 }
 
 /**
- * 「共处」页。
- */
-@Composable
-fun SocialRoute(
-    container: AppContainer,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val socialEnabled by container.settings.socialEnabled.collectAsState(initial = true)
-
-    SocialScreen(
-        state = SocialUiState(socialEnabled = socialEnabled),
-        onOpenRoom = {},
-        onJoinRoom = {},
-        onLeaveRoom = {},
-        onVisitIsland = {},
-        onLikeIsland = {},
-        onJoinChallenge = {},
-        modifier = modifier,
-    )
-}
-
-/**
- * 音景库。
+ * 氛围库。
  */
 @Composable
 fun SoundLibraryRoute(
     container: AppContainer,
     onBack: () -> Unit,
-    onOpenMixer: (Soundscape) -> Unit,
+    onOpenMixer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val userId = rememberUserId(container)
     val presets by container.presetRepository.observePresets(userId)
         .collectAsState(initial = emptyList())
     val selectedId by container.currentSoundscapeId.collectAsState()
+    val activeIds by container.activeAmbiences.collectAsState()
     var category by remember { mutableStateOf(SoundscapeCatalog.CATEGORY_ALL) }
 
-    val state = remember(category, presets, selectedId) {
+    val state = remember(category, presets, selectedId, activeIds) {
         SoundLibraryUiState(
             items = SoundscapeCatalog.byCategory(category).map { scene ->
                 SoundscapeItemUi(
@@ -244,10 +221,12 @@ fun SoundLibraryRoute(
                     offline = scene.offline,
                     unlocked = true,
                     recommended = scene.id in recommendedIds,
+                    active = scene.id in activeIds,
                 )
             },
             category = category,
             selectedId = selectedId,
+            activeIds = activeIds,
             presets = presets,
         )
     }
@@ -255,11 +234,8 @@ fun SoundLibraryRoute(
     SoundscapeLibraryScreen(
         state = state,
         onCategoryChange = { category = it },
-        onSelect = { scene ->
-            // 点了就是试听：这是用户自己按的，不算应用自己响起来。
-            container.applyMix(scene.id)
-            container.playMix()
-        },
+        onToggle = { scene -> container.toggleAmbience(scene.id) },
+        onPreview = { scene -> container.togglePreview(scene.id) },
         onOpenMixer = onOpenMixer,
         onDeletePreset = { id -> container.applicationScope.launch { container.presetRepository.delete(id) } },
         modifier = modifier,
@@ -279,47 +255,63 @@ fun MixerRoute(
     val presets by container.presetRepository.observePresets(userId)
         .collectAsState(initial = emptyList())
     val mixLayers by container.mixLayers.collectAsState()
-    val soundscapeId by container.currentSoundscapeId.collectAsState()
+    val activeIds by container.activeAmbiences.collectAsState()
+    val ambienceVolumes by container.ambienceVolumes.collectAsState()
+    val mixerState by container.audioMixer.state.collectAsState()
     var presetName by remember { mutableStateOf("") }
     var eq by remember { mutableStateOf(MixEq.Flat) }
 
-    val scene = SoundscapeCatalog.byId(soundscapeId)
-    val state = remember(scene, mixLayers, presets, presetName, eq) {
+    val state = remember(activeIds, mixLayers, ambienceVolumes, presets, presetName, eq, mixerState) {
         MixerUiState(
-            soundscape = scene,
-            layers = scene?.layers?.map { spec ->
-                val current = mixLayers.firstOrNull { it.layerId == spec.layerId }
-                MixerLayerUi(
-                    layerId = spec.layerId,
-                    label = spec.layerId.label,
-                    volume = current?.volume ?: spec.layerId.defaultVolume,
-                    enabled = current?.enabled ?: spec.enabled,
-                    defaultVolume = spec.layerId.defaultVolume,
+            // 组合里的每条氛围各占一格：它自己的总音量，加上它内部的层。
+            ambiences = activeIds.mapNotNull { id ->
+                val scene = SoundscapeCatalog.byId(id) ?: return@mapNotNull null
+                MixerAmbienceUi(
+                    id = id,
+                    title = scene.title,
+                    description = scene.description,
+                    volume = ambienceVolumes[id] ?: 1f,
+                    layers = scene.layers.map { spec ->
+                        val current = mixLayers.firstOrNull {
+                            it.soundscapeId == id && it.layerId == spec.layerId
+                        }
+                        MixerLayerUi(
+                            soundscapeId = id,
+                            layerId = spec.layerId,
+                            label = spec.layerId.label,
+                            volume = current?.volume ?: spec.layerId.defaultVolume,
+                            enabled = current?.enabled ?: spec.enabled,
+                            defaultVolume = spec.layerId.defaultVolume,
+                        )
+                    },
                 )
-            }.orEmpty(),
+            },
             eq = eq,
             presetName = presetName,
             savedPresets = presets,
+            playing = mixerState.playing,
         )
     }
 
     MixerScreen(
         state = state,
-        onLayerVolume = { layerId, volume -> container.updateLayerVolume(layerId, volume) },
-        onLayerToggle = { layerId -> container.toggleLayer(layerId) },
+        onAmbienceVolume = { id, volume -> container.setAmbienceVolume(id, volume) },
+        onAmbienceRemove = { id -> container.toggleAmbience(id) },
+        onLayerVolume = { id, layerId, volume -> container.updateLayerVolume(id, layerId, volume) },
+        onLayerToggle = { id, layerId -> container.toggleLayer(id, layerId) },
         onEqChange = { value -> eq = value },
         onPresetNameChange = { presetName = it },
         onSavePreset = {
-            val current = scene
-            if (current != null) {
+            val layers = mixLayers
+            if (layers.isNotEmpty()) {
                 container.applicationScope.launch {
                     container.presetRepository.save(
                         userId,
                         SoundPreset(
                             id = "preset_${System.currentTimeMillis()}",
                             userId = userId,
-                            name = presetName.ifBlank { current.title },
-                            layers = mixLayers.map {
+                            name = presetName.ifBlank { "我的组合" },
+                            layers = layers.map {
                                 SoundLayerConfig(
                                     soundscapeId = it.soundscapeId,
                                     layerId = it.layerId.name,
@@ -335,8 +327,7 @@ fun MixerRoute(
             }
         },
         onPreview = {
-            container.applyMix(soundscapeId)
-            container.playMix()
+            if (mixerState.playing) container.pauseMix() else container.playMix()
         },
         modifier = modifier,
     )
@@ -385,7 +376,7 @@ private fun buildBestHour(sessions: List<Long>): Int? {
     return byHour.maxByOrNull { it.value }?.key
 }
 
-/** 推荐音景的标识。 */
+/** 推荐氛围的标识。 */
 private val recommendedIds: Set<String> = SoundscapeCatalog.recommend(hour = 12, weather = "晴")
     .map { it.id }
     .toSet()

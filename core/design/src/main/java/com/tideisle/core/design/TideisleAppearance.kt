@@ -1,5 +1,7 @@
 package com.tideisle.core.design
 
+import ui.feice.mochi.basic.MochiTabBarBehavior
+import ui.feice.mochi.basic.MochiTabBarDefaults
 import ui.feice.mochi.ios.Ios
 import ui.feice.mochi.ios.IosHighContrast
 import ui.feice.mochi.nothing.Nothing as NothingLookColors
@@ -127,6 +129,59 @@ enum class TideisleListStyle {
 }
 
 /**
+ * 标签栏上文字的显示方式。
+ *
+ * 这三项对应库内标签栏行为里的两个开关：文字要不要显示、
+ * 文字是不是只在选中项上显示。
+ */
+enum class TideisleTabLabels(val label: String) {
+    /** 每个标签都带文字。 */
+    Always("全部文字"),
+
+    /** 只有选中的标签带文字。 */
+    SelectedOnly("仅选中文字"),
+
+    /** 一律不带文字，只留图标。 */
+    IconOnly("仅图标"),
+    ;
+
+    /** 对应的库内标签栏行为。 */
+    fun toBehavior(): MochiTabBarBehavior = when (this) {
+        Always -> MochiTabBarDefaults.behavior(showLabels = true, selectedLabelOnly = false)
+        SelectedOnly -> MochiTabBarDefaults.behavior(showLabels = true, selectedLabelOnly = true)
+        IconOnly -> MochiTabBarDefaults.behavior(showLabels = false, selectedLabelOnly = false)
+    }
+}
+
+/**
+ * 标签文字放在图标下面还是图标右边。
+ *
+ * 库里的标签栏只有两种排法：文字压在图标下面（叠放），
+ * 或者文字横向展开在图标右边（行内）。行内排法只对选中项成立。
+ */
+enum class TideisleTabLabelPosition(val label: String) {
+    /** 文字在图标下面。 */
+    Below("图标下方"),
+
+    /** 文字在图标右边。 */
+    Beside("图标右侧"),
+    ;
+
+    /** 这一排法对应的库内标签栏行为。 */
+    fun toBehavior(labels: TideisleTabLabels): MochiTabBarBehavior = when (this) {
+        Below -> labels.toBehavior()
+
+        // 行内排法只在「仅图标」那一档上带文字；
+        // 其余两档都让选中的标签把文字展开在图标右边。
+        Beside -> if (labels == TideisleTabLabels.IconOnly) {
+            MochiTabBarDefaults.iconOnlyBehavior()
+        } else {
+            MochiTabBarDefaults.iconOnlyBehavior(selectedLabelOnly = true)
+        }
+    }
+}
+
+/**
  * 全部外观设置。
  *
  * 这一份是「外观」二级页要改的全部内容：外观名、玻璃、顶栏样式、配色来源、
@@ -146,6 +201,9 @@ enum class TideisleListStyle {
  * @property pureBlackDark 深色背景是否用纯黑。`null` 表示跟随这套配色自己的默认：
  *   iOS 深色本来就是纯黑，汐屿与 Nothing 不是。
  * @property listStyle 列表样式。
+ * @property tabLabels 标签栏上文字的显示方式。
+ * @property tabLabelPosition 标签文字放在图标下面还是图标右边。
+ * @property tabCollapseOnScroll 标签栏是否随内容滚动收起。
  */
 data class TideisleAppearance(
     val theme: TideisleTheme = TideisleTheme.Mochi,
@@ -157,6 +215,9 @@ data class TideisleAppearance(
     val darkMode: TideisleDarkMode = TideisleDarkMode.System,
     val pureBlackDark: Boolean? = null,
     val listStyle: TideisleListStyle = TideisleListStyle.Grouped,
+    val tabLabels: TideisleTabLabels = TideisleTabLabels.Always,
+    val tabLabelPosition: TideisleTabLabelPosition = TideisleTabLabelPosition.Below,
+    val tabCollapseOnScroll: Boolean = true,
 ) {
 
     /**
@@ -181,6 +242,9 @@ data class TideisleAppearance(
             },
         )
         append(';').append(KEY_LIST_STYLE).append('=').append(listStyle.name)
+        append(';').append(KEY_TAB_LABELS).append('=').append(tabLabels.name)
+        append(';').append(KEY_TAB_LABEL_POSITION).append('=').append(tabLabelPosition.name)
+        append(';').append(KEY_TAB_COLLAPSE).append('=').append(tabCollapseOnScroll.toString())
     }
 
     /**
@@ -256,6 +320,10 @@ data class TideisleAppearance(
                 darkMode = enumOrNull<TideisleDarkMode>(fields[KEY_DARK_MODE]) ?: TideisleDarkMode.System,
                 pureBlackDark = triStateOrNull(fields[KEY_PURE_BLACK]),
                 listStyle = enumOrNull<TideisleListStyle>(fields[KEY_LIST_STYLE]) ?: TideisleListStyle.Grouped,
+                tabLabels = enumOrNull<TideisleTabLabels>(fields[KEY_TAB_LABELS]) ?: TideisleTabLabels.Always,
+                tabLabelPosition = enumOrNull<TideisleTabLabelPosition>(fields[KEY_TAB_LABEL_POSITION])
+                    ?: TideisleTabLabelPosition.Below,
+                tabCollapseOnScroll = booleanOrNull(fields[KEY_TAB_COLLAPSE]) ?: true,
             )
         }
 
@@ -290,5 +358,8 @@ data class TideisleAppearance(
         private const val KEY_DARK_MODE = "darkMode"
         private const val KEY_PURE_BLACK = "pureBlackDark"
         private const val KEY_LIST_STYLE = "listStyle"
+        private const val KEY_TAB_LABELS = "tabLabels"
+        private const val KEY_TAB_LABEL_POSITION = "tabLabelPosition"
+        private const val KEY_TAB_COLLAPSE = "tabCollapseOnScroll"
     }
 }

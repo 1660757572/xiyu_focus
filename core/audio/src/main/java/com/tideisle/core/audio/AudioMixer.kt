@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * 混音里的一层。
  *
- * @property soundscapeId 音景标识。
+ * @property soundscapeId 氛围标识。
  * @property layerId 层标识。
  * @property volume 该层的音量，0f 到 1f。
  * @property enabled 该层是否参与播放。
@@ -60,12 +60,15 @@ enum class AudioFocusBehavior {
  * @property masterVolume 主音量。
  * @property playing 是否在播放。
  * @property focusBehavior 焦点被抢占时的处理方式。
+ * @property ambienceVolumes 各条氛围自己的总音量，键是氛围标识。
+ *   一条氛围可以由好几层叠成，这条总音量压在这一条氛围的每一层上。
  */
 data class MixState(
     val layers: List<MixLayer> = emptyList(),
     val masterVolume: Float = 1f,
     val playing: Boolean = false,
     val focusBehavior: AudioFocusBehavior = AudioFocusBehavior.Duck,
+    val ambienceVolumes: Map<String, Float> = emptyMap(),
 )
 
 /**
@@ -86,8 +89,9 @@ data class MixerState(
 /**
  * 音频混音引擎。
  *
- * Android 侧用 Media3 的多个播放器实例叠加：每条音景层一个实例，上限 6 层，
- * 超过时禁用新增并提示。切换在零交叉点，音量做 80 毫秒斜坡。
+ * Android 侧用 Media3 的多个播放器实例叠加：每条氛围的每一层一个实例。
+ * 一次最多启用 5 条氛围，每条氛围三到四层，层数多了会拖慢开机合成，所以层数要省着用。
+ * 切换在零交叉点，音量做 80 毫秒斜坡。
  */
 class AudioMixer(
     private val context: Context,
@@ -174,8 +178,8 @@ class AudioMixer(
     /**
      * 只换掉层，不改变当前是不是在播放。
      *
-     * 换音景时用这个：重新铺一遍混音不代表要重新开始播放，
-     * 正在专注时换音景不该把声音掐断。
+     * 换氛围时用这个：重新铺一遍混音不代表要重新开始播放，
+     * 正在专注时换氛围不该把声音掐断。
      */
     fun applyLayers(layers: List<MixLayer>) {
         setMix(layers)
@@ -188,8 +192,8 @@ class AudioMixer(
      * 用户还没要求出声的时候就把整段算出来，既拖慢启动又费电。
      * 真正要播的时候再走 [apply]。
      */
-    fun setMix(layers: List<MixLayer>) {
-        currentMix = currentMix.copy(layers = layers)
+    fun setMix(layers: List<MixLayer>, ambienceVolumes: Map<String, Float> = emptyMap()) {
+        currentMix = currentMix.copy(layers = layers, ambienceVolumes = ambienceVolumes)
         scope.launch {
             val wanted = layers.filter { it.enabled }
             if (wantPlayback) {
@@ -204,6 +208,15 @@ class AudioMixer(
         }
     }
 
+    /** 调整某一条氛围的总音量。 */
+    fun setAmbienceVolume(soundscapeId: String, volume: Float) {
+        val clamped = clamp(volume, 0f, 1f)
+        currentMix = currentMix.copy(
+            ambienceVolumes = currentMix.ambienceVolumes + (soundscapeId to clamped),
+        )
+        onMain { refreshVolumes() }
+    }
+
     /**
      * 把素材先合成好，等用户按下播放时就能立刻出声。
      *
@@ -215,12 +228,26 @@ class AudioMixer(
         }
     }
 
+    /**
+     * 一段无声素材。
+     *
+     * 媒体通道要挂一个播放器在会话上，系统才肯接管播放控制。
+     * 这个播放器不出声：真正发声的是混音引擎里的那些层。
+     */
+    fun silenceAsset(): File {
+        val file = File(assetDir, "silence.wav")
+        if (file.exists() && file.length() > 1024) return file
+        SyntheticAudio.writeWav(file, ShortArray(SyntheticAudio.SAMPLE_RATE / 2))
+        return file
+    }
+
     /** 设置某一层的音量。 */
     fun setLayerVolume(key: String, volume: Float) {
         onMain {
             val player = players[key] ?: return@onMain
             val clamped = clamp(volume, 0f, 1f)
-            player.volume = effectiveVolume(clamped)
+            val layer = currentMix.layers.firstOrNull { it.key == key }
+            player.volume = if (layer != null) effectiveLayerVolume(layer.copy(volume = clamped)) else effectiveVolume(clamped)
         }
     }
 
@@ -230,7 +257,7 @@ class AudioMixer(
         onMain {
             players.forEach { (key, player) ->
                 val layer = currentMix.layers.firstOrNull { it.key == key } ?: return@forEach
-                player.volume = effectiveVolume(layer.volume)
+                player.volume = effectiveLayerVolume(layer)
             }
         }
     }
@@ -361,7 +388,7 @@ class AudioMixer(
         wanted.forEach { layer ->
             val file = assetFiles[layer.key] ?: return@forEach
             val player = players.getOrPut(layer.key) { createPlayer(file) }
-            player.volume = effectiveVolume(layer.volume)
+            player.volume = effectiveLayerVolume(layer)
         }
         _state.value = _state.value.copy(activeLayers = wanted.filter { players.containsKey(it.key) })
     }
@@ -379,7 +406,7 @@ class AudioMixer(
     private fun prepareAsset(layer: MixLayer): File? {
         val scene = SoundscapeCatalog.byId(layer.soundscapeId) ?: return null
         val spec = scene.layers.firstOrNull { it.layerId == layer.layerId } ?: return null
-        // 文件名要带上 variant：同一条音景的不同层用的是不同纹理，
+        // 文件名要带上 variant：同一条氛围的不同层用的是不同纹理，
         // 不带区分标记会互相覆盖，最后两层听到的是同一段素材。
         val file = File(assetDir, "${layer.soundscapeId}_${layer.layerId.name}_v${spec.variant}.wav")
         if (file.exists() && file.length() > 1024) return file
@@ -393,10 +420,16 @@ class AudioMixer(
         (layer.soundscapeId.hashCode() * 31 + layer.layerId.ordinal * 7 + variant * 101)
             .let { if (it == 0) 7 else it }
 
-    /** 实际输出的音量：层音量乘主音量，降音时再乘 0.25（约 -12dB）。 */
+    /** 实际输出的音量：层音量乘氛围总音量乘主音量，降音时再乘 0.25（约 -12dB）。 */
     private fun effectiveVolume(layerVolume: Float): Float {
         val ducked = if (_state.value.ducked) 0.25f else 1f
         return clamp(layerVolume, 0f, 1f) * clamp(currentMix.masterVolume, 0f, 1f) * ducked
+    }
+
+    /** 一层真正的输出音量：层音量乘这条氛围的总音量。 */
+    private fun effectiveLayerVolume(layer: MixLayer): Float {
+        val ambience = clamp(currentMix.ambienceVolumes[layer.soundscapeId] ?: 1f, 0f, 1f)
+        return effectiveVolume(layer.volume) * ambience
     }
 
     /** 申请音频焦点。 */
@@ -478,7 +511,7 @@ class AudioMixer(
     private fun refreshVolumes() {
         players.forEach { (key, player) ->
             val layer = currentMix.layers.firstOrNull { it.key == key } ?: return@forEach
-            player.volume = effectiveVolume(layer.volume)
+            player.volume = effectiveLayerVolume(layer)
         }
     }
 }

@@ -25,19 +25,21 @@ import com.tideisle.core.design.TideisleDarkMode
 import com.tideisle.core.design.TideisleTheme
 import com.tideisle.feature.focus.FocusSetupScreen
 import com.tideisle.feature.focus.FocusSetupUiState
+import com.tideisle.focus.ui.AboutScreen
+import com.tideisle.focus.ui.AccessibilityRoute
 import com.tideisle.focus.ui.AppearanceScreen
 import com.tideisle.focus.ui.DistractionWhitelistScreen
 import com.tideisle.focus.ui.FocusRunRoute
 import com.tideisle.focus.ui.IslandTab
 import com.tideisle.focus.ui.MeTab
 import com.tideisle.focus.ui.MixerRoute
+import com.tideisle.focus.ui.NotificationsRoute
 import com.tideisle.focus.ui.OnboardingResult
 import com.tideisle.focus.ui.OnboardingScreen
 import com.tideisle.focus.ui.PermissionsScreen
 import com.tideisle.focus.ui.ReportRoute
 import com.tideisle.focus.ui.SettlementRoute
 import com.tideisle.focus.ui.SoundLibraryRoute
-import com.tideisle.focus.ui.SocialRoute
 import com.tideisle.focus.ui.StatsTab
 import com.tideisle.focus.ui.TasksRoute
 import com.tideisle.focus.ui.IslandLogRoute
@@ -75,7 +77,7 @@ object TideisleRoutes {
     /** 结算页。 */
     const val FOCUS_SETTLEMENT: String = "focus/settlement"
 
-    /** 音景库。 */
+    /** 氛围库。 */
     const val SOUND_LIBRARY: String = "sound/library"
 
     /** 混音台。 */
@@ -90,11 +92,17 @@ object TideisleRoutes {
     /** 岛志。 */
     const val STATS_LOG: String = "stats/log"
 
-    /** 共处。 */
-    const val SOCIAL: String = "social"
-
     /** 外观页。 */
     const val APPEARANCE: String = "me/appearance"
+
+    /** 无障碍页。 */
+    const val ACCESSIBILITY: String = "me/accessibility"
+
+    /** 通知与实时活动页。 */
+    const val NOTIFICATIONS: String = "me/notifications"
+
+    /** 关于页。 */
+    const val ABOUT: String = "me/about"
 
     /** 权限页。 */
     const val PERMISSIONS: String = "me/permissions"
@@ -117,11 +125,13 @@ fun TideisleApp(container: AppContainer) {
     // 外观先放在本地状态里：换肤要立刻改到界面上，
     // 落盘可以慢一步，不能让界面等磁盘。
     var appearance by remember { mutableStateOf(TideisleAppearance.Default) }
-    var fontScale by remember { mutableIntStateOf(1) }
+
+    // 字号跟着设置流走：之前只读了一次，改完档位界面不跟着变，
+    // 用户看着像是开关坏了。这里改成订阅，写完立刻生效。
+    val fontScale by container.settings.fontScale.collectAsState(initial = 1)
 
     LaunchedEffect(Unit) {
         appearance = TideisleAppearance.decode(container.settings.appearance.first())
-        fontScale = container.settings.fontScale.first()
     }
 
     /**
@@ -207,7 +217,6 @@ private fun TideisleContent(
                                 start = result.notifyStart,
                                 breakEnd = result.notifyBreak,
                                 report = result.notifyReport,
-                                visit = false,
                                 streak = false,
                             ),
                         )
@@ -217,7 +226,7 @@ private fun TideisleContent(
                             intensity = result.intensity,
                             soundscapeId = result.soundscapeId,
                         )
-                        // 引导结束不自动响：音景由用户自己决定什么时候放。
+                        // 引导结束不自动响：氛围由用户自己决定什么时候放。
                         container.applyMix(result.soundscapeId)
                     }
                     onboarded = true
@@ -240,7 +249,7 @@ private fun TideisleContent(
                 }
             }
 
-            // 打开应用时把上次的设置带出来：默认时长、默认强度、默认音景。
+            // 打开应用时把上次的设置带出来：默认时长、默认强度、默认氛围。
             LaunchedEffect(Unit) {
                 val minutes = container.settings.defaultDuration.first()
                 val intensity = container.settings.defaultIntensity.first()
@@ -301,6 +310,10 @@ private fun TideisleNavHost(
                         items = tabs,
                         state = tabState,
                         onSelect = { index -> tabState.select(index) },
+                        // 标签栏的排布由外观设置决定：文字要不要显示、文字放哪、
+                        // 滚动时要不要收起，都交给库里的标签栏行为。
+                        behavior = appearance.tabLabelPosition.toBehavior(appearance.tabLabels),
+                        collapseOnScroll = appearance.tabCollapseOnScroll,
                     ) { index ->
                         TideisleTab(
                             container = container,
@@ -346,10 +359,6 @@ private fun TideisleNavHost(
                     IslandLogRoute(container = container, onBack = { nav.pop() })
                 }
 
-                TideisleRoutes.SOCIAL -> {
-                    SocialRoute(container = container, onBack = { nav.pop() })
-                }
-
                 TideisleRoutes.SOUND_LIBRARY -> {
                     SoundLibraryRoute(
                         container = container,
@@ -368,6 +377,26 @@ private fun TideisleNavHost(
                         onAppearanceChange = updateAppearance,
                         onBack = { nav.pop() },
                     )
+                }
+
+                TideisleRoutes.ACCESSIBILITY -> {
+                    AccessibilityRoute(
+                        container = container,
+                        appearance = appearance,
+                        updateAppearance = updateAppearance,
+                        onBack = { nav.pop() },
+                    )
+                }
+
+                TideisleRoutes.NOTIFICATIONS -> {
+                    NotificationsRoute(
+                        container = container,
+                        onBack = { nav.pop() },
+                    )
+                }
+
+                TideisleRoutes.ABOUT -> {
+                    AboutScreen(onBack = { nav.pop() })
                 }
 
                 TideisleRoutes.PERMISSIONS -> {
@@ -394,7 +423,7 @@ private fun startFocusSession(container: AppContainer, nav: MochiNavigator) {
         container.applyMix(plan.soundscapeId)
         container.focusEngine.start(plan)
     }
-    // 专注时放不放音景由用户自己定；默认是放的。
+    // 专注时放不放氛围由用户自己定；默认是放的。
     if (container.audioDuringFocus.value) {
         container.playMix()
     } else {
@@ -463,7 +492,10 @@ private fun TideisleTab(
             appearance = appearance,
             updateAppearance = updateAppearance,
             onOpenAppearance = { nav.push(TideisleRoutes.APPEARANCE) },
+            onOpenAccessibility = { nav.push(TideisleRoutes.ACCESSIBILITY) },
+            onOpenNotifications = { nav.push(TideisleRoutes.NOTIFICATIONS) },
             onOpenPermissions = { nav.push(TideisleRoutes.PERMISSIONS) },
+            onOpenAbout = { nav.push(TideisleRoutes.ABOUT) },
             onOpenWhitelist = { nav.push(TideisleRoutes.WHITELIST) },
         )
     }
@@ -485,9 +517,9 @@ private fun FocusTabContent(
     // 开关状态要用组合订阅拿：在组合里直接读 StateFlow 的值会被判成错误用法。
     val distractionGuardEnabled by container.distractionGuardEnabled.collectAsState()
 
-    // 进到专注页就把当前音景的素材合成好：合成一次要好几秒，
+    // 进到专注页就把当前氛围的素材合成好：合成一次要好几秒，
     // 提前在后台备好，用户按下开始时就能立刻出声。
-    // 只换音景不换播放状态，用户没按播放就不会自己响。
+    // 只换氛围不换播放状态，用户没按播放就不会自己响。
     LaunchedEffect(plan.soundscapeId) {
         container.applyMix(plan.soundscapeId)
         container.warmUpMix()
